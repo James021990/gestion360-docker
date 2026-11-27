@@ -12,6 +12,12 @@ const API_CLIENTES_URL = "http://localhost:8080/api/clientes";
 const MESES_LABELS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct"];
 const COLORES_CATEGORIAS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
 
+const extraerStock = (prod) => {
+    const raw = prod?.stock ?? prod?.cantidad ?? prod?.existencias ?? 0;
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : 0;
+};
+
 const extraerMesIndice = (factura) => {
     const fechaRaw =
         factura?.fecha_emision ??
@@ -107,31 +113,18 @@ export default function Dashboard({
         setMenuAbierto(null);
 
         if (enlace.vista === "usuarios") {
-            if (typeof onIrUsuarios === "function") {
-                onIrUsuarios();
-            }
+            if (typeof onIrUsuarios === "function") onIrUsuarios();
         } else if (enlace.vista === "inventario" || enlace.vista === "productos") {
-            if (typeof onIrProductos === "function") {
-                onIrProductos();
-            } else if (typeof onIrInventario === "function") {
-                onIrInventario();
-            }
+            if (typeof onIrProductos === "function") onIrProductos();
+            else if (typeof onIrInventario === "function") onIrInventario();
         } else if (enlace.vista === "categorias") {
-            if (typeof onIrCategorias === "function") {
-                onIrCategorias();
-            }
+            if (typeof onIrCategorias === "function") onIrCategorias();
         } else if (enlace.vista === "ventas") {
-            if (typeof onIrVentas === "function") {
-                onIrVentas();
-            }
+            if (typeof onIrVentas === "function") onIrVentas();
         } else if (enlace.vista === "historial-facturas") {
-            if (typeof onIrHistorialFacturas === "function") {
-                onIrHistorialFacturas();
-            }
+            if (typeof onIrHistorialFacturas === "function") onIrHistorialFacturas();
         } else if (enlace.vista === "clientes") {
-            if (typeof onIrClientes === "function") {
-                onIrClientes();
-            }
+            if (typeof onIrClientes === "function") onIrClientes();
         }
     };
 
@@ -174,7 +167,7 @@ export default function Dashboard({
                 setCategorias(Array.isArray(dataCat) ? dataCat : []);
                 setClientes(Array.isArray(dataCli) ? dataCli : []);
             } catch {
-                // Si el backend no responde, se mantienen los valores iniciales
+                // Mantiene arreglos vacíos si falla la petición
             }
         };
 
@@ -183,6 +176,12 @@ export default function Dashboard({
             activo = false;
         };
     }, []);
+
+    // Solo productos con stock > 0 para no mostrar productos sin stock
+    const productosConStock = useMemo(
+        () => productos.filter((p) => extraerStock(p) > 0),
+        [productos]
+    );
 
     const kpisReales = useMemo(() => {
         const ahora = new Date();
@@ -233,53 +232,49 @@ export default function Dashboard({
         });
 
         const totalVentasMostradas =
-            facturas.length === 0
-                ? 45850000
-                : ventasMesActual > 0
-                    ? ventasMesActual
-                    : facturas.reduce((acc, f) => acc + extraerTotalFactura(f), 0);
+            ventasMesActual > 0
+                ? ventasMesActual
+                : facturas.reduce((acc, f) => acc + extraerTotalFactura(f), 0);
 
         const variacionTexto =
             facturas.length === 0
-                ? "▲ +12% vs mes anterior"
+                ? "● Sin facturas en BD"
                 : ventasMesAnterior > 0
                     ? `${ventasMesActual >= ventasMesAnterior ? "▲ +" : "▼ "}${Math.round(
                         ((ventasMesActual - ventasMesAnterior) / ventasMesAnterior) * 100
                     )}% vs mes anterior`
-                    : `● ${facturas.length} facturas registradas`;
+                    : `● ${facturas.length} facturas en BD`;
 
-        const totalStockUnidades =
-            productos.length === 0
-                ? 1420
-                : productos.reduce((acc, p) => acc + (Number(p?.stock ?? 0) || 0), 0);
+        const totalStockUnidades = productosConStock.reduce(
+            (acc, p) => acc + extraerStock(p),
+            0
+        );
 
         const totalCategorias =
             categorias.length > 0
                 ? categorias.length
                 : new Set(
-                productos
-                    .map(
-                        (p) =>
-                            p?.categoria?.nombre_categoria ??
-                            p?.categoria?.nombreCategoria ??
-                            p?.categoria?.nombre ??
-                            ""
-                    )
-                    .filter(Boolean)
-            ).size || 24;
+                    productosConStock
+                        .map(
+                            (p) =>
+                                p?.categoria?.nombre_categoria ??
+                                p?.categoria?.nombreCategoria ??
+                                p?.categoria?.nombre ??
+                                ""
+                        )
+                        .filter(Boolean)
+                ).size;
 
-        const alertasStock =
-            productos.length === 0
-                ? 8
-                : productos.filter((p) => (Number(p?.stock ?? 0) || 0) <= 10).length;
+        // Productos con stock bajo pero mayor a 0 (si quieres incluir 0, cambia s > 0 && s <= 10 por s <= 10)
+        const alertasStock = productos.filter((p) => {
+            const s = extraerStock(p);
+            return s > 0 && s <= 10;
+        }).length;
 
-        const clientesActivos =
-            clientes.length === 0
-                ? 384
-                : clientes.filter((c) => {
-                    const estado = String(c?.estado ?? "Activo").toLowerCase();
-                    return estado !== "inactivo" && estado !== "suspendido";
-                }).length;
+        const clientesActivos = clientes.filter((c) => {
+            const estado = String(c?.estado ?? "Activo").toLowerCase();
+            return estado !== "inactivo" && estado !== "suspendido";
+        }).length;
 
         return {
             ventasMesTexto: formatoMoneda(totalVentasMostradas),
@@ -290,15 +285,11 @@ export default function Dashboard({
             categoriasTexto: `● ${totalCategorias} categorías`,
             alertasTexto: `${formatoNumero(alertasStock)} productos`,
             clientesTexto: formatoNumero(clientesActivos),
-            clientesSubTexto:
-                clientes.length === 0 ? "▲ +5 nuevos hoy" : `● ${clientes.length} registrados`,
+            clientesSubTexto: `● ${clientes.length} registrados en BD`,
         };
-    }, [facturas, productos, categorias, clientes]);
+    }, [facturas, productos, productosConStock, categorias, clientes]);
 
     const datosVentasMensuales = useMemo(() => {
-        if (facturas.length === 0) {
-            return [25000000, 28000000, 32000000, 30000000, 38000000, 42000000, 40000000, 44000000, 41000000, 45850000];
-        }
         const acumulados = Array(10).fill(0);
         facturas.forEach((f) => {
             const mesIdx = extraerMesIndice(f);
@@ -369,8 +360,8 @@ export default function Dashboard({
 
         if (mapaCat.size === 0) {
             return {
-                labels: ["Tecnología", "Papelería", "Servicios", "Otros"],
-                data: [45, 25, 20, 10],
+                labels: ["Sin ventas"],
+                data: [0],
             };
         }
 
@@ -382,42 +373,17 @@ export default function Dashboard({
     }, [detalles, productos, categorias]);
 
     const ultimasVentasReporte = useMemo(() => {
-        if (facturas.length === 0) {
-            return [
-                {
-                    id: "#FAC-0924",
-                    cliente: "Carlos Rodríguez",
-                    fecha: "Hoy, 02:15 PM",
-                    total: "$ 320.000",
-                    estado: "Completado",
-                    esPagada: true,
-                },
-                {
-                    id: "#FAC-0923",
-                    cliente: "Empresa Alfa S.A.S",
-                    fecha: "Hoy, 11:30 AM",
-                    total: "$ 1.450.000",
-                    estado: "Completado",
-                    esPagada: true,
-                },
-                {
-                    id: "#FAC-0922",
-                    cliente: "María López",
-                    fecha: "Ayer, 04:45 PM",
-                    total: "$ 85.000",
-                    estado: "Pendiente",
-                    esPagada: false,
-                },
-            ];
-        }
-
         const q = busqueda.trim().toLowerCase();
         return [...facturas]
             .reverse()
             .filter((f) => {
                 if (!q) return true;
-                const num = String(f?.numero_factura ?? f?.numeroFactura ?? f?.id_factura ?? "").toLowerCase();
-                const cli = String(f?.cliente?.nombre_o_razon_social ?? f?.cliente?.nombre ?? "").toLowerCase();
+                const num = String(
+                    f?.numero_factura ?? f?.numeroFactura ?? f?.id_factura ?? ""
+                ).toLowerCase();
+                const cli = String(
+                    f?.cliente?.nombre_o_razon_social ?? f?.cliente?.nombre ?? ""
+                ).toLowerCase();
                 const est = String(f?.estado_factura ?? f?.estado ?? "").toLowerCase();
                 return num.includes(q) || cli.includes(q) || est.includes(q);
             })
@@ -735,21 +701,27 @@ export default function Dashboard({
                             </tr>
                             </thead>
                             <tbody>
-                            {ultimasVentasReporte.map((fila, idx) => (
-                                <tr key={`${fila.id}-${idx}`}>
-                                    <td>
-                                        <strong>{fila.id}</strong>
-                                    </td>
-                                    <td>{fila.cliente}</td>
-                                    <td>{fila.fecha}</td>
-                                    <td>{fila.total}</td>
-                                    <td>
-                                        <span className={`status ${fila.esPagada ? "paid" : "pending"}`}>
-                                            {fila.estado}
-                                        </span>
-                                    </td>
+                            {ultimasVentasReporte.length === 0 ? (
+                                <tr>
+                                    <td colSpan={5}>No hay facturas registradas en la base de datos.</td>
                                 </tr>
-                            ))}
+                            ) : (
+                                ultimasVentasReporte.map((fila, idx) => (
+                                    <tr key={`${fila.id}-${idx}`}>
+                                        <td>
+                                            <strong>{fila.id}</strong>
+                                        </td>
+                                        <td>{fila.cliente}</td>
+                                        <td>{fila.fecha}</td>
+                                        <td>{fila.total}</td>
+                                        <td>
+                                                <span className={`status ${fila.esPagada ? "paid" : "pending"}`}>
+                                                    {fila.estado}
+                                                </span>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                             </tbody>
                         </table>
                     </section>
