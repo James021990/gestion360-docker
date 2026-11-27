@@ -1,0 +1,408 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.productos-page {
+    min-height: 100vh;
+    background-color: #f4f6f9;
+    color: #1e293b;
+}
+
+.productos-page .container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.productos-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.productos-page .page-header h1 {
+    font-size: 24px;
+    color: #0f172a;
+}
+
+.productos-page .subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.productos-page .page-header #btnRegistrarProducto,
+.productos-page .page-header .btn-nuevo-producto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: unset;
+    max-width: fit-content;
+    flex: 0 0 auto;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #ffffff;
+    background-color: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.productos-page .page-header #btnRegistrarProducto:hover,
+.productos-page .page-header .btn-nuevo-producto:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.productos-page .page-header #btnRegistrarProducto:active,
+.productos-page .page-header .btn-nuevo-producto:active {
+    transform: translateY(1px);
+}
+
+.productos-page .btn-secondary {
+    background-color: #e2e8f0;
+    color: #334155;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.productos-page .btn-secondary:hover {
+    background-color: #cbd5e1;
+}
+
+.productos-page .feedback-banner {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.productos-page .feedback-banner.exito {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.productos-page .feedback-banner.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.productos-page .card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    padding: 20px;
+    overflow-x: auto;
+}
+
+.productos-page .table-toolbar {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.productos-page .table-toolbar input {
+    flex: 2;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.productos-page .table-toolbar input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.productos-page .toolbar-select {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    background-color: #f8fafc;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.productos-page .toolbar-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.productos-page .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.productos-page .data-table th {
+    padding: 12px 14px;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #64748b;
+    border-bottom: 2px solid #e2e8f0;
+    letter-spacing: 0.4px;
+}
+
+.productos-page .data-table td {
+    padding: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.productos-page .data-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.productos-page .badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.productos-page .badge-user {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.productos-page .status-active {
+    color: #16a34a;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.productos-page .status-inactive {
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.productos-page .action-links {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.productos-page .btn-edit {
+    background-color: #eff6ff;
+    color: #2563eb;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.productos-page .btn-edit:hover {
+    background-color: #dbeafe;
+}
+
+.productos-page .btn-delete {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.productos-page .btn-delete:hover {
+    background-color: #fee2e2;
+}
+
+.productos-page .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.productos-page .modal-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+    animation: modalFadeIn 0.18s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.productos-page .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.productos-page .modal-header h2 {
+    font-size: 18px;
+    color: #0f172a;
+}
+
+.productos-page .btn-close {
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    color: #64748b;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.productos-page .btn-close:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.productos-page .modal-body {
+    padding: 20px;
+}
+
+.productos-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.productos-page .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.productos-page .form-group input,
+.productos-page .form-group select {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.productos-page .form-group input:focus,
+.productos-page .form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.productos-page .form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.productos-page .flex-1 {
+    flex: 1;
+}
+
+.productos-page .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.productos-page .btn-submit {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.productos-page .btn-submit:hover {
+    background-color: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+    .productos-page .page-header,
+    .productos-page .table-toolbar,
+    .productos-page .form-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .productos-page .page-header #btnRegistrarProducto,
+    .productos-page .page-header .btn-nuevo-producto {
+        align-self: flex-end;
+    }
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-header .btn-nuevo-usuario,
+.page-header button[id*="Crear"],
+.page-header button[class*="btn"] {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
