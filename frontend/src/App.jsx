@@ -8,12 +8,14 @@ import Usuarios from "./components/Usuarios";
 import Roles from "./components/Roles";
 import HistorialFacturas from "./components/HistorialFacturas";
 import Login from "./components/Login";
+import { limpiarSesionUsuario } from "./services/api";
 
 export default function App() {
   const [vistaActual, setVistaActual] = useState("login");
   const [usuarioActual, setUsuarioActual] = useState(null);
 
   const cerrarSesion = () => {
+    limpiarSesionUsuario();
     setUsuarioActual(null);
     setVistaActual("login");
   };
@@ -160,6 +162,7 @@ export default function App() {
 
   return (
       <Dashboard
+          usuarioActual={usuarioActual}
           usuarioCorreo={usuarioCorreo}
           onIrUsuarios={irUsuarios}
           onIrRoles={irRoles}

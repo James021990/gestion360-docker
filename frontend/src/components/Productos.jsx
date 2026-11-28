@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Header from "./Header";
 import "../styles/productos.css";
-
-const API_PRODUCTOS_URL = "http://localhost:8080/api/productos";
-const API_CATEGORIAS_URL = "http://localhost:8080/api/categorias";
+import { apiFetch, leerRespuestaSegura } from "../services/api";
 
 const FORMULARIO_VACIO = {
     codigo: "",
@@ -96,19 +94,21 @@ export default function Productos({
         setCargando(true);
         try {
             const [resProd, resCat] = await Promise.all([
-                fetch(API_PRODUCTOS_URL),
-                fetch(API_CATEGORIAS_URL).catch(() => null),
+                apiFetch("/productos"),
+                apiFetch("/categorias").catch(() => null),
             ]);
 
+            const dataProd = await leerRespuestaSegura(resProd);
             if (!resProd.ok) {
-                throw new Error(`Error al cargar productos (${resProd.status})`);
+                throw new Error(
+                    dataProd?.mensaje || dataProd?.error || `Error al cargar productos (${resProd.status})`
+                );
             }
 
-            const dataProd = await resProd.json();
             setProductos(Array.isArray(dataProd) ? dataProd : []);
 
             if (resCat && resCat.ok) {
-                const dataCat = await resCat.json();
+                const dataCat = await leerRespuestaSegura(resCat);
                 setCategorias(Array.isArray(dataCat) ? dataCat : []);
             }
         } catch (error) {
@@ -124,18 +124,19 @@ export default function Productos({
         const inicializar = async () => {
             try {
                 const [resProd, resCat] = await Promise.all([
-                    fetch(API_PRODUCTOS_URL),
-                    fetch(API_CATEGORIAS_URL).catch(() => null),
+                    apiFetch("/productos"),
+                    apiFetch("/categorias").catch(() => null),
                 ]);
 
+                const dataProd = await leerRespuestaSegura(resProd);
                 if (!resProd.ok) {
-                    throw new Error(`Error al cargar productos (${resProd.status})`);
+                    throw new Error(
+                        dataProd?.mensaje || dataProd?.error || `Error al cargar productos (${resProd.status})`
+                    );
                 }
 
-                const [dataProd, dataCat] = await Promise.all([
-                    resProd.json(),
-                    resCat && resCat.ok ? resCat.json() : Promise.resolve([]),
-                ]);
+                const dataCat =
+                    resCat && resCat.ok ? await leerRespuestaSegura(resCat) : [];
 
                 if (activo) {
                     setProductos(Array.isArray(dataProd) ? dataProd : []);
@@ -301,21 +302,24 @@ export default function Productos({
         setGuardando(true);
         const esEdicion = Boolean(productoEditando);
         const idObjetivo = obtenerIdProducto(productoEditando);
-        const url = esEdicion ? `${API_PRODUCTOS_URL}/${idObjetivo}` : API_PRODUCTOS_URL;
+        const endpoint = esEdicion ? `/productos/${idObjetivo}` : "/productos";
         const metodo = esEdicion ? "PUT" : "POST";
 
         const payload = construirPayloadProducto(formulario, productoEditando);
 
         try {
-            const respuesta = await fetch(url, {
+            const respuesta = await apiFetch(endpoint, {
                 method: metodo,
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
 
             if (!respuesta.ok) {
-                const textoError = await respuesta.text();
-                throw new Error(textoError || `Error al guardar producto (${respuesta.status})`);
+                const datosError = await leerRespuestaSegura(respuesta);
+                throw new Error(
+                    datosError?.mensaje ||
+                    datosError?.error ||
+                    `Error al guardar producto (${respuesta.status})`
+                );
             }
 
             await cargarDatosBackend();
@@ -354,15 +358,18 @@ export default function Productos({
         );
 
         try {
-            const respuesta = await fetch(`${API_PRODUCTOS_URL}/${idObjetivo}`, {
+            const respuesta = await apiFetch(`/productos/${idObjetivo}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
 
             if (!respuesta.ok) {
-                const textoError = await respuesta.text();
-                throw new Error(textoError || `Error al actualizar estado (${respuesta.status})`);
+                const datosError = await leerRespuestaSegura(respuesta);
+                throw new Error(
+                    datosError?.mensaje ||
+                    datosError?.error ||
+                    `Error al actualizar estado (${respuesta.status})`
+                );
             }
 
             await cargarDatosBackend();

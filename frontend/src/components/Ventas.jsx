@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Header from "./Header";
 import "../styles/factura.css";
-
-const API_FACTURAS_URL = "http://localhost:8080/api/facturas";
-const API_DETALLE_URL = "http://localhost:8080/api/detalle_factura";
-const API_CLIENTES_URL = "http://localhost:8080/api/clientes";
-const API_PRODUCTOS_URL = "http://localhost:8080/api/productos";
+import { apiFetch, leerRespuestaSegura } from "../services/api";
 
 export default function Ventas({
                                    usuarioActual,
@@ -68,11 +64,15 @@ export default function Ventas({
     };
 
     const cargarProductos = async () => {
-        const resProductos = await fetch(API_PRODUCTOS_URL);
+        const resProductos = await apiFetch("/productos");
+        const dataProductos = await leerRespuestaSegura(resProductos);
         if (!resProductos.ok) {
-            throw new Error(`Error al cargar productos (${resProductos.status})`);
+            throw new Error(
+                dataProductos?.mensaje ||
+                dataProductos?.error ||
+                `Error al cargar productos (${resProductos.status})`
+            );
         }
-        const dataProductos = await resProductos.json();
         return Array.isArray(dataProductos) ? dataProductos : [];
     };
 
@@ -82,15 +82,18 @@ export default function Ventas({
         const cargarDatosIniciales = async () => {
             try {
                 const [resClientes, listaProductos] = await Promise.all([
-                    fetch(API_CLIENTES_URL),
+                    apiFetch("/clientes"),
                     cargarProductos(),
                 ]);
 
+                const dataClientes = await leerRespuestaSegura(resClientes);
                 if (!resClientes.ok) {
-                    throw new Error(`Error al cargar clientes (${resClientes.status})`);
+                    throw new Error(
+                        dataClientes?.mensaje ||
+                        dataClientes?.error ||
+                        `Error al cargar clientes (${resClientes.status})`
+                    );
                 }
-
-                const dataClientes = await resClientes.json();
 
                 if (!activo) return;
 
@@ -262,16 +265,17 @@ export default function Ventas({
                     productoPayload.categoria = { id_categoria: Number(categoriaId) };
                 }
 
-                const resActualizar = await fetch(`${API_PRODUCTOS_URL}/${idProductoNum}`, {
+                const resActualizar = await apiFetch(`/productos/${idProductoNum}`, {
                     method: "PUT",
-                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(productoPayload),
                 });
 
                 if (!resActualizar.ok) {
-                    const errStock = await resActualizar.text();
+                    const errData = await leerRespuestaSegura(resActualizar);
                     throw new Error(
-                        errStock || `Error al descontar stock de "${item.nombre}" (${resActualizar.status})`
+                        errData?.mensaje ||
+                        errData?.error ||
+                        `Error al descontar stock de "${item.nombre}" (${resActualizar.status})`
                     );
                 }
             })
@@ -345,18 +349,21 @@ export default function Ventas({
         };
 
         try {
-            const resFactura = await fetch(API_FACTURAS_URL, {
+            const resFactura = await apiFetch("/facturas", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(facturaPayload),
             });
 
+            const facturaData = await leerRespuestaSegura(resFactura);
             if (!resFactura.ok) {
-                const textoError = await resFactura.text();
-                throw new Error(textoError || `Error al guardar la factura (${resFactura.status})`);
+                throw new Error(
+                    facturaData?.mensaje ||
+                    facturaData?.error ||
+                    `Error al guardar la factura (${resFactura.status})`
+                );
             }
 
-            const facturaCreada = await resFactura.json();
+            const facturaCreada = facturaData;
             const idFacturaCreada =
                 facturaCreada.id_factura ?? facturaCreada.idFactura ?? facturaCreada.id;
 
@@ -375,18 +382,21 @@ export default function Ventas({
                         producto: { id_productos: idProductoNum },
                     };
 
-                    const resDetalle = await fetch(API_DETALLE_URL, {
+                    const resDetalle = await apiFetch("/detalle_factura", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(detallePayload),
                     });
 
+                    const detalleData = await leerRespuestaSegura(resDetalle);
                     if (!resDetalle.ok) {
-                        const errDet = await resDetalle.text();
-                        throw new Error(errDet || `Error al guardar detalle (${resDetalle.status})`);
+                        throw new Error(
+                            detalleData?.mensaje ||
+                            detalleData?.error ||
+                            `Error al guardar detalle (${resDetalle.status})`
+                        );
                     }
 
-                    return resDetalle.json();
+                    return detalleData;
                 })
             );
 

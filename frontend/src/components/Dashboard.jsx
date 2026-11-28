@@ -2,13 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Chart from "chart.js/auto";
 import "../styles/dashboard.css";
 import logo from "../assets/logo.png";
-
-const API_BASE = "http://localhost:8080/api";
-const API_FACTURAS_URL = `${API_BASE}/facturas`;
-const API_DETALLE_URL = `${API_BASE}/detalle_factura`;
-const API_PRODUCTOS_URL = `${API_BASE}/productos`;
-const API_CATEGORIAS_URL = `${API_BASE}/categorias`;
-const API_CLIENTES_URL = `${API_BASE}/clientes`;
+import { apiFetch } from "../services/api";
 
 const COLORES_CATEGORIAS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
 const CANTIDAD_MESES_GRAFICO = 10;
@@ -247,15 +241,15 @@ export default function Dashboard({
         const cargarDatosDashboard = async () => {
             try {
                 const endpoints = [
-                    API_FACTURAS_URL,
-                    API_DETALLE_URL,
-                    API_PRODUCTOS_URL,
-                    API_CATEGORIAS_URL,
-                    API_CLIENTES_URL,
+                    "/facturas",
+                    "/detalle_factura",
+                    "/productos",
+                    "/categorias",
+                    "/clientes",
                 ];
 
                 const respuestas = await Promise.all(
-                    endpoints.map((url) => fetch(url).catch(() => null))
+                    endpoints.map((endpoint) => apiFetch(endpoint).catch(() => null))
                 );
 
                 const datos = await Promise.all(

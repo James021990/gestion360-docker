@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "../styles/login.css";
 import logo from "../assets/logo.png";
+import { guardarSesionUsuario } from "../services/api";
 
 const API_LOGIN_URL = "http://localhost:8080/api/auth/login";
 
@@ -64,7 +65,15 @@ export default function Login({ onLoginExitoso }) {
                 return;
             }
 
-            // Normalizamos el objeto para asegurar que siempre tenga id_usuario, nombre y correo
+            const rolNormalizado = (
+                datos.rol ||
+                datos.nombre_rol ||
+                datos.role ||
+                ""
+            )
+                .toString()
+                .trim();
+
             const usuarioAutenticado = {
                 ...datos,
                 id_usuario: datos.id_usuario ?? datos.id ?? null,
@@ -72,7 +81,10 @@ export default function Login({ onLoginExitoso }) {
                 nombre_completo: datos.nombre_completo || datos.nombre || correoLimpio,
                 correo: datos.correo || correoLimpio,
                 email: datos.correo || correoLimpio,
+                rol: rolNormalizado,
             };
+
+            guardarSesionUsuario(usuarioAutenticado);
 
             setEsError(false);
             setMensaje(
@@ -88,7 +100,9 @@ export default function Login({ onLoginExitoso }) {
         } catch {
             setCargando(false);
             setEsError(true);
-            setMensaje("No se pudo conectar con el backend en puerto 8080. Verifica que esté corriendo.");
+            setMensaje(
+                "No se pudo conectar con el backend en puerto 8080. Verifica que esté corriendo."
+            );
         }
     };
 

@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./Header";
 import "../styles/usuarios.css";
-
-const API_USUARIOS_URL = "http://localhost:8080/api/usuarios";
-const API_ROLES_URL = "http://localhost:8080/api/roles";
+import { apiFetch, leerRespuestaSegura } from "../services/api";
 
 export default function Usuarios({
                                      usuarioActual,
@@ -33,17 +31,25 @@ export default function Usuarios({
     const cargarDatos = async () => {
         try {
             const [resUsuarios, resRoles] = await Promise.all([
-                fetch(API_USUARIOS_URL),
-                fetch(API_ROLES_URL),
+                apiFetch("/usuarios"),
+                apiFetch("/roles"),
             ]);
 
-            if (resUsuarios.ok) {
-                const dataUsuarios = await resUsuarios.json();
+            if (!resUsuarios.ok) {
+                const errData = await leerRespuestaSegura(resUsuarios);
+                setEsError(true);
+                setMensaje(
+                    errData?.mensaje ||
+                    errData?.error ||
+                    `No se pudieron cargar los usuarios (${resUsuarios.status}).`
+                );
+            } else {
+                const dataUsuarios = await leerRespuestaSegura(resUsuarios);
                 setUsuarios(Array.isArray(dataUsuarios) ? dataUsuarios : []);
             }
 
             if (resRoles.ok) {
-                const dataRoles = await resRoles.json();
+                const dataRoles = await leerRespuestaSegura(resRoles);
                 setRoles(Array.isArray(dataRoles) ? dataRoles : []);
             }
         } catch {
@@ -58,19 +64,27 @@ export default function Usuarios({
         const inicializar = async () => {
             try {
                 const [resUsuarios, resRoles] = await Promise.all([
-                    fetch(API_USUARIOS_URL),
-                    fetch(API_ROLES_URL),
+                    apiFetch("/usuarios"),
+                    apiFetch("/roles"),
                 ]);
 
                 if (!montado) return;
 
-                if (resUsuarios.ok) {
-                    const dataUsuarios = await resUsuarios.json();
+                if (!resUsuarios.ok) {
+                    const errData = await leerRespuestaSegura(resUsuarios);
+                    setEsError(true);
+                    setMensaje(
+                        errData?.mensaje ||
+                        errData?.error ||
+                        `No se pudieron cargar los usuarios (${resUsuarios.status}).`
+                    );
+                } else {
+                    const dataUsuarios = await leerRespuestaSegura(resUsuarios);
                     setUsuarios(Array.isArray(dataUsuarios) ? dataUsuarios : []);
                 }
 
                 if (resRoles.ok) {
-                    const dataRoles = await resRoles.json();
+                    const dataRoles = await leerRespuestaSegura(resRoles);
                     setRoles(Array.isArray(dataRoles) ? dataRoles : []);
                 }
             } catch {
@@ -146,24 +160,22 @@ export default function Usuarios({
             payload.password_hash = usuarioEditando.password_hash;
         }
 
-        const url = esEdicion ? `${API_USUARIOS_URL}/${idObjetivo}` : API_USUARIOS_URL;
+        const endpoint = esEdicion ? `/usuarios/${idObjetivo}` : "/usuarios";
         const metodo = esEdicion ? "PUT" : "POST";
 
         try {
-            const respuesta = await fetch(url, {
+            const respuesta = await apiFetch(endpoint, {
                 method: metodo,
-                headers: {
-                    "Content-Type": "application/json",
-                },
                 body: JSON.stringify(payload),
             });
 
             if (!respuesta.ok) {
-                const errorData = await respuesta.json().catch(() => ({}));
+                const errorData = await leerRespuestaSegura(respuesta);
                 setCargando(false);
                 setEsError(true);
                 setMensaje(
-                    errorData.mensaje ||
+                    errorData?.mensaje ||
+                    errorData?.error ||
                     (esEdicion
                         ? "No se pudo actualizar el usuario."
                         : "No se pudo registrar el usuario.")
@@ -216,20 +228,19 @@ export default function Usuarios({
         };
 
         try {
-            const respuesta = await fetch(`${API_USUARIOS_URL}/${idObjetivo}`, {
+            const respuesta = await apiFetch(`/usuarios/${idObjetivo}`, {
                 method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                },
                 body: JSON.stringify(payloadEstado),
             });
 
             if (!respuesta.ok) {
-                const errorData = await respuesta.json().catch(() => ({}));
+                const errorData = await leerRespuestaSegura(respuesta);
                 setCargando(false);
                 setEsError(true);
                 setMensaje(
-                    errorData.mensaje || `No se pudo ${accionTexto} el usuario.`
+                    errorData?.mensaje ||
+                    errorData?.error ||
+                    `No se pudo ${accionTexto} el usuario.`
                 );
                 return;
             }

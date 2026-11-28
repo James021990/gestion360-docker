@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./Header";
 import "../styles/factura.css";
-
-const API_FACTURAS_URL = "http://localhost:8080/api/facturas";
-const API_DETALLE_URL = "http://localhost:8080/api/detalle_factura";
+import { apiFetch } from "../services/api";
 
 const obtenerIdFactura = (fac) =>
     fac?.id_factura ?? fac?.idFactura ?? fac?.id ?? null;
@@ -60,8 +58,8 @@ export default function HistorialFacturas({
         setError("");
         try {
             const [resFacturas, resDetalles] = await Promise.all([
-                fetch(API_FACTURAS_URL),
-                fetch(API_DETALLE_URL).catch(() => null),
+                apiFetch("/facturas"),
+                apiFetch("/detalle_factura").catch(() => null),
             ]);
 
             if (!resFacturas.ok) {
@@ -109,7 +107,7 @@ export default function HistorialFacturas({
 
         setCargandoDetalle(true);
         try {
-            const res = await fetch(`${API_FACTURAS_URL}/${idFac}/detalles`);
+            const res = await apiFetch(`/facturas/${idFac}/detalles`);
             if (res.ok) {
                 const data = await res.json();
                 if (Array.isArray(data) && data.length > 0) {

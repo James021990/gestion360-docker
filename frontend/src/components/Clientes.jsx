@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./Header";
 import "../styles/clientes.css";
-
-const API_CLIENTES_URL = "http://localhost:8080/api/clientes";
+import { apiFetch, leerRespuestaSegura } from "../services/api";
 
 const FORMULARIO_INICIAL = {
     nit_o_cc: "",
@@ -39,11 +38,13 @@ export default function Clientes({
         setMensaje("");
         setEsError(false);
         try {
-            const res = await fetch(API_CLIENTES_URL);
+            const res = await apiFetch("/clientes");
+            const data = await leerRespuestaSegura(res);
             if (!res.ok) {
-                throw new Error(`Error al consultar clientes (${res.status})`);
+                throw new Error(
+                    data?.mensaje || data?.error || `Error al consultar clientes (${res.status})`
+                );
             }
-            const data = await res.json();
             setClientes(Array.isArray(data) ? data : []);
         } catch (error) {
             setEsError(true);
@@ -58,11 +59,13 @@ export default function Clientes({
 
         const inicializarClientes = async () => {
             try {
-                const res = await fetch(API_CLIENTES_URL);
+                const res = await apiFetch("/clientes");
+                const data = await leerRespuestaSegura(res);
                 if (!res.ok) {
-                    throw new Error(`Error al consultar clientes (${res.status})`);
+                    throw new Error(
+                        data?.mensaje || data?.error || `Error al consultar clientes (${res.status})`
+                    );
                 }
-                const data = await res.json();
                 if (activo) {
                     setClientes(Array.isArray(data) ? data : []);
                     setEsError(false);
@@ -140,22 +143,24 @@ export default function Clientes({
         setGuardando(true);
 
         const esEdicion = clienteEditandoId !== null && clienteEditandoId !== undefined;
-        const url = esEdicion ? `${API_CLIENTES_URL}/${clienteEditandoId}` : API_CLIENTES_URL;
+        const endpoint = esEdicion ? `/clientes/${clienteEditandoId}` : "/clientes";
         const method = esEdicion ? "PUT" : "POST";
 
         try {
-            const res = await fetch(url, {
+            const res = await apiFetch(endpoint, {
                 method,
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
 
+            const data = await leerRespuestaSegura(res);
+
             if (!res.ok) {
-                const textoError = await res.text();
-                throw new Error(textoError || `Error al guardar cliente (${res.status})`);
+                throw new Error(
+                    data?.mensaje || data?.error || `Error al guardar cliente (${res.status})`
+                );
             }
 
-            const clienteGuardado = await res.json();
+            const clienteGuardado = data;
 
             if (esEdicion) {
                 setClientes((prev) =>
@@ -189,13 +194,15 @@ export default function Clientes({
 
         setMensaje("");
         try {
-            const res = await fetch(`${API_CLIENTES_URL}/${id}`, {
+            const res = await apiFetch(`/clientes/${id}`, {
                 method: "DELETE",
             });
 
             if (!res.ok) {
-                const textoError = await res.text();
-                throw new Error(textoError || `Error al eliminar cliente (${res.status})`);
+                const data = await leerRespuestaSegura(res);
+                throw new Error(
+                    data?.mensaje || data?.error || `Error al eliminar cliente (${res.status})`
+                );
             }
 
             setClientes((prev) => prev.filter((c) => obtenerIdCliente(c) !== id));

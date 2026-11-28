@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./Header";
 import "../styles/categorias.css";
-
-const API_CATEGORIAS_URL = "http://localhost:8080/api/categorias";
+import { apiFetch, leerRespuestaSegura } from "../services/api";
 
 const FORMULARIO_INICIAL = {
     nombre_categoria: "",
@@ -34,11 +33,13 @@ export default function Categorias({
         setMensaje("");
         setEsError(false);
         try {
-            const res = await fetch(API_CATEGORIAS_URL);
+            const res = await apiFetch("/categorias");
+            const data = await leerRespuestaSegura(res);
             if (!res.ok) {
-                throw new Error(`Error al consultar categorías (${res.status})`);
+                throw new Error(
+                    data?.mensaje || data?.error || `Error al consultar categorías (${res.status})`
+                );
             }
-            const data = await res.json();
             setCategorias(Array.isArray(data) ? data : []);
         } catch (error) {
             setEsError(true);
@@ -53,11 +54,13 @@ export default function Categorias({
 
         const inicializarCategorias = async () => {
             try {
-                const res = await fetch(API_CATEGORIAS_URL);
+                const res = await apiFetch("/categorias");
+                const data = await leerRespuestaSegura(res);
                 if (!res.ok) {
-                    throw new Error(`Error al consultar categorías (${res.status})`);
+                    throw new Error(
+                        data?.mensaje || data?.error || `Error al consultar categorías (${res.status})`
+                    );
                 }
-                const data = await res.json();
                 if (activo) {
                     setCategorias(Array.isArray(data) ? data : []);
                     setEsError(false);
@@ -121,22 +124,24 @@ export default function Categorias({
         };
 
         const esEdicion = categoriaEditandoId !== null && categoriaEditandoId !== undefined;
-        const url = esEdicion ? `${API_CATEGORIAS_URL}/${categoriaEditandoId}` : API_CATEGORIAS_URL;
+        const endpoint = esEdicion ? `/categorias/${categoriaEditandoId}` : "/categorias";
         const method = esEdicion ? "PUT" : "POST";
 
         try {
-            const res = await fetch(url, {
+            const res = await apiFetch(endpoint, {
                 method,
-                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
 
+            const data = await leerRespuestaSegura(res);
+
             if (!res.ok) {
-                const textoError = await res.text();
-                throw new Error(textoError || `Error al guardar categoría (${res.status})`);
+                throw new Error(
+                    data?.mensaje || data?.error || `Error al guardar categoría (${res.status})`
+                );
             }
 
-            const categoriaGuardada = await res.json();
+            const categoriaGuardada = data;
 
             if (esEdicion) {
                 setCategorias((prev) =>
@@ -168,13 +173,15 @@ export default function Categorias({
 
         setMensaje("");
         try {
-            const res = await fetch(`${API_CATEGORIAS_URL}/${id}`, {
+            const res = await apiFetch(`/categorias/${id}`, {
                 method: "DELETE",
             });
 
             if (!res.ok) {
-                const textoError = await res.text();
-                throw new Error(textoError || `Error al eliminar categoría (${res.status})`);
+                const data = await leerRespuestaSegura(res);
+                throw new Error(
+                    data?.mensaje || data?.error || `Error al eliminar categoría (${res.status})`
+                );
             }
 
             setCategorias((prev) => prev.filter((c) => obtenerId(c) !== id));

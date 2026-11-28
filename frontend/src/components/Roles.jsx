@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./Header";
 import "../styles/roles.css";
-
-const API_ROLES_URL = "http://localhost:8080/api/roles";
+import { apiFetch, leerRespuestaSegura } from "../services/api";
 
 export default function Roles({
                                   usuarioActual,
@@ -29,11 +28,16 @@ export default function Roles({
 
     const cargarRoles = async () => {
         try {
-            const respuesta = await fetch(API_ROLES_URL);
-            if (respuesta.ok) {
-                const data = await respuesta.json();
-                setRoles(Array.isArray(data) ? data : []);
+            const respuesta = await apiFetch("/roles");
+            const data = await leerRespuestaSegura(respuesta);
+            if (!respuesta.ok) {
+                setEsError(true);
+                setMensaje(
+                    data?.mensaje || data?.error || `Error al cargar roles (${respuesta.status}).`
+                );
+                return;
             }
+            setRoles(Array.isArray(data) ? data : []);
         } catch {
             setEsError(true);
             setMensaje("No se pudieron cargar los roles desde el backend.");
@@ -45,13 +49,19 @@ export default function Roles({
 
         const inicializar = async () => {
             try {
-                const respuesta = await fetch(API_ROLES_URL);
+                const respuesta = await apiFetch("/roles");
+                const data = await leerRespuestaSegura(respuesta);
                 if (!montado) return;
 
-                if (respuesta.ok) {
-                    const data = await respuesta.json();
-                    setRoles(Array.isArray(data) ? data : []);
+                if (!respuesta.ok) {
+                    setEsError(true);
+                    setMensaje(
+                        data?.mensaje || data?.error || `Error al cargar roles (${respuesta.status}).`
+                    );
+                    return;
                 }
+
+                setRoles(Array.isArray(data) ? data : []);
             } catch {
                 if (montado) {
                     setEsError(true);
@@ -100,24 +110,22 @@ export default function Roles({
             descripcion: descripcion.trim(),
         };
 
-        const url = esEdicion ? `${API_ROLES_URL}/${idObjetivo}` : API_ROLES_URL;
+        const endpoint = esEdicion ? `/roles/${idObjetivo}` : "/roles";
         const metodo = esEdicion ? "PUT" : "POST";
 
         try {
-            const respuesta = await fetch(url, {
+            const respuesta = await apiFetch(endpoint, {
                 method: metodo,
-                headers: {
-                    "Content-Type": "application/json",
-                },
                 body: JSON.stringify(payload),
             });
+            const errorData = await leerRespuestaSegura(respuesta);
 
             if (!respuesta.ok) {
-                const errorData = await respuesta.json().catch(() => ({}));
                 setCargando(false);
                 setEsError(true);
                 setMensaje(
-                    errorData.mensaje ||
+                    errorData?.mensaje ||
+                    errorData?.error ||
                     (esEdicion
                         ? "No se pudo actualizar el rol."
                         : "No se pudo registrar el rol.")
@@ -158,16 +166,17 @@ export default function Roles({
         setMensaje("");
 
         try {
-            const respuesta = await fetch(`${API_ROLES_URL}/${idObjetivo}`, {
+            const respuesta = await apiFetch(`/roles/${idObjetivo}`, {
                 method: "DELETE",
             });
+            const errorData = await leerRespuestaSegura(respuesta);
 
             if (!respuesta.ok) {
-                const errorData = await respuesta.json().catch(() => ({}));
                 setCargando(false);
                 setEsError(true);
                 setMensaje(
-                    errorData.mensaje ||
+                    errorData?.mensaje ||
+                    errorData?.error ||
                     "No se pudo eliminar el rol. Verifica que no esté asignado a usuarios."
                 );
                 return;
