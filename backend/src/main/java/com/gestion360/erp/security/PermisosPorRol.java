@@ -27,7 +27,9 @@ public class PermisosPorRol {
                     "VER_VENTAS",
                     "CREAR_VENTA",
                     "VER_CLIENTES",
-                    "GESTIONAR_CLIENTES"
+                    "GESTIONAR_CLIENTES",
+                    "GESTIONAR_INVENTARIO",
+                    "VER_INVENTARIO"
             )
     );
 
