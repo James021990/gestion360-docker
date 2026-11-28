@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "./Header";
 import "../styles/categorias.css";
 import { apiFetch, leerRespuestaSegura } from "../services/api";
+import { puedeEditarEnModulo } from "../utils/permisos.js";
 
 const FORMULARIO_INICIAL = {
     nombre_categoria: "",
@@ -15,6 +16,8 @@ export default function Categorias({
                                        onIrNuevaVenta,
                                        onIrHistorialFacturas,
                                    }) {
+    const puedeModificar = puedeEditarEnModulo(usuarioActual, "categorias");
+
     const [categorias, setCategorias] = useState([]);
     const [formData, setFormData] = useState(FORMULARIO_INICIAL);
     const [categoriaEditandoId, setCategoriaEditandoId] = useState(null);
@@ -96,6 +99,7 @@ export default function Categorias({
     };
 
     const iniciarEdicion = (cat) => {
+        if (!puedeModificar) return;
         setMensaje("");
         setEsError(false);
         setCategoriaEditandoId(obtenerId(cat));
@@ -106,6 +110,8 @@ export default function Categorias({
 
     const guardarCategoria = async (e) => {
         e.preventDefault();
+        if (!puedeModificar) return;
+
         setMensaje("");
         setEsError(false);
 
@@ -164,6 +170,7 @@ export default function Categorias({
     };
 
     const eliminarCategoria = async (cat) => {
+        if (!puedeModificar) return;
         const id = obtenerId(cat);
         if (!id) return;
 
@@ -210,10 +217,13 @@ export default function Categorias({
             ? usuarioActual
             : usuarioActual?.nombre || usuarioActual?.email || "Usuario";
 
+    const totalColumnas = puedeModificar ? 3 : 2;
+
     return (
         <div className="categorias-page">
             <Header
                 vistaActiva="inventario"
+                usuarioActual={usuarioActual}
                 nombreUsuario={nombreUsuarioMostrar}
                 onIrDashboard={onIrDashboard}
                 onIrUsuarios={onIrUsuarios}
@@ -225,7 +235,9 @@ export default function Categorias({
                     <div>
                         <h1>Gestión de Categorías</h1>
                         <p className="categorias-subtitle">
-                            Clasificación de productos y servicios para inventario y facturación
+                            {puedeModificar
+                                ? "Clasificación de productos y servicios para inventario y facturación"
+                                : "Consulta de categorías de productos y servicios para inventario y facturación"}
                         </p>
                     </div>
 
@@ -271,50 +283,52 @@ export default function Categorias({
                 )}
 
                 <div className="categorias-grid">
-                    <section className="categorias-card">
-                        <h2 className="categorias-card-title">
-                            {categoriaEditandoId ? "✏️ Editar Categoría" : "🏷️ Nueva Categoría"}
-                        </h2>
+                    {puedeModificar && (
+                        <section className="categorias-card">
+                            <h2 className="categorias-card-title">
+                                {categoriaEditandoId ? "✏️ Editar Categoría" : "🏷️ Nueva Categoría"}
+                            </h2>
 
-                        <form onSubmit={guardarCategoria}>
-                            <div className="categorias-form-group">
-                                <label htmlFor="nombre_categoria">Nombre de la Categoría</label>
-                                <input
-                                    id="nombre_categoria"
-                                    name="nombre_categoria"
-                                    type="text"
-                                    placeholder="Ej. Software, Periféricos, Servicios"
-                                    value={formData.nombre_categoria}
-                                    onChange={manejarCambio}
-                                    required
-                                />
-                            </div>
+                            <form onSubmit={guardarCategoria}>
+                                <div className="categorias-form-group">
+                                    <label htmlFor="nombre_categoria">Nombre de la Categoría</label>
+                                    <input
+                                        id="nombre_categoria"
+                                        name="nombre_categoria"
+                                        type="text"
+                                        placeholder="Ej. Software, Periféricos, Servicios"
+                                        value={formData.nombre_categoria}
+                                        onChange={manejarCambio}
+                                        required
+                                    />
+                                </div>
 
-                            <div className="categorias-form-actions">
-                                {categoriaEditandoId && (
+                                <div className="categorias-form-actions">
+                                    {categoriaEditandoId && (
+                                        <button
+                                            type="button"
+                                            className="btn-cat-secondary"
+                                            onClick={limpiarFormulario}
+                                            disabled={guardando}
+                                        >
+                                            Cancelar
+                                        </button>
+                                    )}
                                     <button
-                                        type="button"
-                                        className="btn-cat-secondary"
-                                        onClick={limpiarFormulario}
+                                        type="submit"
+                                        className="btn-cat-primary"
                                         disabled={guardando}
                                     >
-                                        Cancelar
+                                        {guardando
+                                            ? "Guardando..."
+                                            : categoriaEditandoId
+                                                ? "💾 Actualizar Categoría"
+                                                : "➕ Guardar Categoría"}
                                     </button>
-                                )}
-                                <button
-                                    type="submit"
-                                    className="btn-cat-primary"
-                                    disabled={guardando}
-                                >
-                                    {guardando
-                                        ? "Guardando..."
-                                        : categoriaEditandoId
-                                            ? "💾 Actualizar Categoría"
-                                            : "➕ Guardar Categoría"}
-                                </button>
-                            </div>
-                        </form>
-                    </section>
+                                </div>
+                            </form>
+                        </section>
+                    )}
 
                     <section className="categorias-card">
                         <div className="categorias-list-header">
@@ -346,14 +360,14 @@ export default function Categorias({
                                 <tr>
                                     <th>ID</th>
                                     <th>Nombre de Categoría</th>
-                                    <th>Acciones</th>
+                                    {puedeModificar && <th>Acciones</th>}
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {cargando ? (
                                     <tr>
                                         <td
-                                            colSpan="3"
+                                            colSpan={totalColumnas}
                                             style={{
                                                 textAlign: "center",
                                                 color: "#64748b",
@@ -366,7 +380,7 @@ export default function Categorias({
                                 ) : categoriasFiltradas.length === 0 ? (
                                     <tr>
                                         <td
-                                            colSpan="3"
+                                            colSpan={totalColumnas}
                                             style={{
                                                 textAlign: "center",
                                                 color: "#94a3b8",
@@ -389,26 +403,28 @@ export default function Categorias({
                                                         {obtenerNombre(cat)}
                                                     </div>
                                                 </td>
-                                                <td>
-                                                    <div className="acciones-categoria">
-                                                        <button
-                                                            type="button"
-                                                            className="btn-editar-cat"
-                                                            onClick={() => iniciarEdicion(cat)}
-                                                            title="Editar"
-                                                        >
-                                                            ✏️
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="btn-eliminar-cat"
-                                                            onClick={() => eliminarCategoria(cat)}
-                                                            title="Eliminar"
-                                                        >
-                                                            🗑️
-                                                        </button>
-                                                    </div>
-                                                </td>
+                                                {puedeModificar && (
+                                                    <td>
+                                                        <div className="acciones-categoria">
+                                                            <button
+                                                                type="button"
+                                                                className="btn-editar-cat"
+                                                                onClick={() => iniciarEdicion(cat)}
+                                                                title="Editar"
+                                                            >
+                                                                ✏️
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn-eliminar-cat"
+                                                                onClick={() => eliminarCategoria(cat)}
+                                                                title="Eliminar"
+                                                            >
+                                                                🗑️
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                )}
                                             </tr>
                                         );
                                     })

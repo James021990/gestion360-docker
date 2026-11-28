@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Header from "./Header";
 import "../styles/productos.css";
 import { apiFetch, leerRespuestaSegura } from "../services/api";
+import { puedeEditarEnModulo } from "../utils/permisos.js";
 
 const FORMULARIO_VACIO = {
     codigo: "",
@@ -28,6 +29,8 @@ export default function Productos({
                                       onIrUsuarios,
                                       onIrVentas,
                                   }) {
+    const puedeModificar = puedeEditarEnModulo(usuarioActual, "inventario");
+
     const [productos, setProductos] = useState([]);
     const [categorias, setCategorias] = useState([]);
     const [cargando, setCargando] = useState(true);
@@ -189,6 +192,7 @@ export default function Productos({
     }, [productos, categorias, busqueda, categoriaFiltro]);
 
     const abrirModalCrear = () => {
+        if (!puedeModificar) return;
         const primeraCatId =
             categorias.length > 0 ? String(obtenerIdCategoria(categorias[0])) : "";
         const primeraCatNombre =
@@ -203,6 +207,7 @@ export default function Productos({
     };
 
     const abrirModalEditar = (producto) => {
+        if (!puedeModificar) return;
         const idCatActual = obtenerIdCategoria(producto?.categoria);
         const nombreCatActual = obtenerCategoriaTextoProducto(producto);
         setProductoEditando(producto);
@@ -278,6 +283,7 @@ export default function Productos({
 
     const manejarGuardarProducto = async (e) => {
         e.preventDefault();
+        if (!puedeModificar) return;
 
         const codigoLimpio = formulario.codigo.trim().toUpperCase();
         const nombreLimpio = formulario.nombre.trim();
@@ -338,6 +344,7 @@ export default function Productos({
     };
 
     const alternarEstadoProducto = async (producto) => {
+        if (!puedeModificar) return;
         const idObjetivo = obtenerIdProducto(producto);
         if (!idObjetivo) return;
 
@@ -379,6 +386,8 @@ export default function Productos({
         }
     };
 
+    const totalColumnas = puedeModificar ? 7 : 6;
+
     return (
         <div className="productos-page">
             <Header
@@ -394,18 +403,22 @@ export default function Productos({
                     <div>
                         <h1>Gestión de Productos e Inventario</h1>
                         <p className="subtitle">
-                            Administra el catálogo de productos y servicios, precios, stock y alertas
+                            {puedeModificar
+                                ? "Administra el catálogo de productos y servicios, precios, stock y alertas"
+                                : "Consulta el catálogo de productos y servicios, precios, stock y alertas"}
                         </p>
                     </div>
 
-                    <button
-                        id="btnRegistrarProducto"
-                        type="button"
-                        className="btn-nuevo-producto"
-                        onClick={abrirModalCrear}
-                    >
-                        + Registrar Producto
-                    </button>
+                    {puedeModificar && (
+                        <button
+                            id="btnRegistrarProducto"
+                            type="button"
+                            className="btn-nuevo-producto"
+                            onClick={abrirModalCrear}
+                        >
+                            + Registrar Producto
+                        </button>
+                    )}
                 </div>
 
                 {mensaje && (
@@ -445,14 +458,14 @@ export default function Productos({
                             <th>Precio Unitario</th>
                             <th>Stock</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            {puedeModificar && <th>Acciones</th>}
                         </tr>
                         </thead>
                         <tbody>
                         {cargando ? (
                             <tr>
                                 <td
-                                    colSpan="7"
+                                    colSpan={totalColumnas}
                                     style={{ textAlign: "center", padding: "24px", color: "#64748b" }}
                                 >
                                     Cargando productos desde la base de datos...
@@ -461,7 +474,7 @@ export default function Productos({
                         ) : productosFiltrados.length === 0 ? (
                             <tr>
                                 <td
-                                    colSpan="7"
+                                    colSpan={totalColumnas}
                                     style={{ textAlign: "center", padding: "24px", color: "#64748b" }}
                                 >
                                     No hay productos registrados o que coincidan con el filtro.
@@ -502,24 +515,26 @@ export default function Productos({
                                                 ● {estadoActual}
                                             </span>
                                         </td>
-                                        <td>
-                                            <div className="action-links">
-                                                <button
-                                                    type="button"
-                                                    className="btn-edit"
-                                                    onClick={() => abrirModalEditar(prod)}
-                                                >
-                                                    Editar
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn-delete"
-                                                    onClick={() => alternarEstadoProducto(prod)}
-                                                >
-                                                    {estadoActual === "Activo" ? "Desactivar" : "Activar"}
-                                                </button>
-                                            </div>
-                                        </td>
+                                        {puedeModificar && (
+                                            <td>
+                                                <div className="action-links">
+                                                    <button
+                                                        type="button"
+                                                        className="btn-edit"
+                                                        onClick={() => abrirModalEditar(prod)}
+                                                    >
+                                                        Editar
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-delete"
+                                                        onClick={() => alternarEstadoProducto(prod)}
+                                                    >
+                                                        {estadoActual === "Activo" ? "Desactivar" : "Activar"}
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        )}
                                     </tr>
                                 );
                             })
@@ -529,7 +544,7 @@ export default function Productos({
                 </section>
             </main>
 
-            {modalAbierto && (
+            {puedeModificar && modalAbierto && (
                 <div className="modal-overlay" onClick={cerrarModal}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">

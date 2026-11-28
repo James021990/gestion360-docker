@@ -13,6 +13,7 @@ const obtenerIdFacturaDesdeDetalle = (det) =>
     det?.id_factura ??
     det?.idFactura ??
     det?.facturaId ??
+    det?.idFacturaFk ??
     null;
 
 const obtenerNumeroFactura = (fac) =>
@@ -111,7 +112,11 @@ export default function HistorialFacturas({
             if (res.ok) {
                 const data = await res.json();
                 if (Array.isArray(data) && data.length > 0) {
-                    setDetallesDirectosFactura(data);
+                    const filtradosDirectos = data.filter((det) => {
+                        const idDet = obtenerIdFacturaDesdeDetalle(det);
+                        return idDet === null || idDet === undefined || String(idDet) === String(idFac);
+                    });
+                    setDetallesDirectosFactura(filtradosDirectos);
                 }
             }
         } catch {
@@ -136,25 +141,25 @@ export default function HistorialFacturas({
         }
 
         const idObjetivo = obtenerIdFactura(facturaConsultada);
-        const numeroObjetivo = obtenerNumeroFactura(facturaConsultada);
+        const numeroObjetivo = String(obtenerNumeroFactura(facturaConsultada) || "").trim();
 
         return detalles.filter((det) => {
             const idDet = obtenerIdFacturaDesdeDetalle(det);
-            if (
-                idObjetivo !== null &&
-                idObjetivo !== undefined &&
-                idDet !== null &&
-                idDet !== undefined &&
-                String(idDet) === String(idObjetivo)
-            ) {
-                return true;
+            if (idObjetivo !== null && idObjetivo !== undefined) {
+                if (idDet !== null && idDet !== undefined) {
+                    return String(idDet) === String(idObjetivo);
+                }
             }
-            const numDet =
+
+            const numDet = String(
                 det?.factura?.numero_factura ??
                 det?.factura?.numeroFactura ??
                 det?.numero_factura ??
-                "";
-            return Boolean(numeroObjetivo && numDet && String(numDet) === String(numeroObjetivo));
+                det?.numeroFactura ??
+                ""
+            ).trim();
+
+            return Boolean(numeroObjetivo && numDet && numDet === numeroObjetivo);
         });
     })();
 
@@ -167,6 +172,7 @@ export default function HistorialFacturas({
         <div className="ventas-page">
             <Header
                 vistaActiva="ventas"
+                usuarioActual={usuarioActual}
                 nombreUsuario={nombreUsuarioMostrar}
                 onIrDashboard={onIrDashboard}
                 onIrUsuarios={onIrUsuarios}

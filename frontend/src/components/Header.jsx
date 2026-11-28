@@ -1,7 +1,9 @@
 import logo from "../assets/logo.png";
+import { puedeVerModulo } from "../utils/permisos.js";
 
 export default function Header({
                                    vistaActiva,
+                                   usuarioActual,
                                    nombreUsuario,
                                    onIrDashboard,
                                    onIrUsuarios,
@@ -15,6 +17,14 @@ export default function Header({
                                    onCerrarSesion,
                                }) {
     const srcLogo = typeof logo === "string" ? logo : String(logo);
+    const nombreVisible =
+        nombreUsuario ||
+        (typeof usuarioActual === "string"
+            ? usuarioActual
+            : usuarioActual?.nombre_completo ||
+            usuarioActual?.nombre ||
+            usuarioActual?.correo ||
+            "Usuario");
 
     return (
         <header className="app-header">
@@ -30,53 +40,70 @@ export default function Header({
                 </div>
 
                 <nav className="nav-links">
-                    <button
-                        type="button"
-                        className={`nav-item ${vistaActiva === "dashboard" ? "active" : ""}`}
-                        onClick={onIrDashboard}
-                    >
-                        Dashboard
-                    </button>
-                    <button
-                        type="button"
-                        className={`nav-item ${vistaActiva === "usuarios" ? "active" : ""}`}
-                        onClick={onIrUsuarios}
-                    >
-                        Usuarios
-                    </button>
-                    <button
-                        type="button"
-                        className={`nav-item ${vistaActiva === "roles" ? "active" : ""}`}
-                        onClick={onIrRoles}
-                    >
-                        Roles
-                    </button>
-                    <button
-                        type="button"
-                        className={`nav-item ${vistaActiva === "inventario" ? "active" : ""}`}
-                        onClick={onIrInventario}
-                    >
-                        Inventario
-                    </button>
-                    <button
-                        type="button"
-                        className={`nav-item ${vistaActiva === "ventas" ? "active" : ""}`}
-                        onClick={onIrVentas}
-                    >
-                        Ventas
-                    </button>
-                    <button
-                        type="button"
-                        className={`nav-item ${vistaActiva === "auditoria-sesiones" ? "active" : ""}`}
-                        onClick={onIrAuditoriaSesiones}
-                    >
-                        Auditoría
-                    </button>
+                    {puedeVerModulo(usuarioActual, "dashboard") && (
+                        <button
+                            type="button"
+                            className={`nav-item ${vistaActiva === "dashboard" ? "active" : ""}`}
+                            onClick={onIrDashboard}
+                        >
+                            Dashboard
+                        </button>
+                    )}
+
+                    {puedeVerModulo(usuarioActual, "usuarios") && (
+                        <button
+                            type="button"
+                            className={`nav-item ${vistaActiva === "usuarios" ? "active" : ""}`}
+                            onClick={onIrUsuarios}
+                        >
+                            Usuarios
+                        </button>
+                    )}
+
+                    {puedeVerModulo(usuarioActual, "roles") && (
+                        <button
+                            type="button"
+                            className={`nav-item ${vistaActiva === "roles" ? "active" : ""}`}
+                            onClick={onIrRoles}
+                        >
+                            Roles
+                        </button>
+                    )}
+
+                    {puedeVerModulo(usuarioActual, "inventario") && (
+                        <button
+                            type="button"
+                            className={`nav-item ${vistaActiva === "inventario" ? "active" : ""}`}
+                            onClick={onIrInventario}
+                        >
+                            Inventario
+                        </button>
+                    )}
+
+                    {puedeVerModulo(usuarioActual, "ventas") && (
+                        <button
+                            type="button"
+                            className={`nav-item ${vistaActiva === "ventas" ? "active" : ""}`}
+                            onClick={onIrVentas}
+                        >
+                            Ventas
+                        </button>
+                    )}
+
+                    {puedeVerModulo(usuarioActual, "auditoria-sesiones") && (
+                        <button
+                            type="button"
+                            className={`nav-item ${vistaActiva === "auditoria-sesiones" ? "active" : ""}`}
+                            onClick={onIrAuditoriaSesiones}
+                        >
+                            Auditoría
+                        </button>
+                    )}
                 </nav>
 
                 <div className="user-profile">
                     <span className="user-avatar">👤</span>
-                    <span className="user-name">{nombreUsuario || "Administrador"}</span>
+                    <span className="user-name">{nombreVisible}</span>
                     {onCerrarSesion && (
                         <button
                             type="button"

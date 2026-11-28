@@ -3,6 +3,7 @@ import Chart from "chart.js/auto";
 import "../styles/dashboard.css";
 import logo from "../assets/logo.png";
 import { apiFetch } from "../services/api";
+import { puedeVerModulo } from "../utils/permisos.js";
 
 const COLORES_CATEGORIAS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
 const CANTIDAD_MESES_GRAFICO = 10;
@@ -114,8 +115,8 @@ const MENUS_DESPLEGABLES = [
         titulo: "Inventario",
         enlaces: [
             { texto: "Catálogo Productos", href: "#catalogo", vista: "inventario" },
-            { texto: "Entradas / Salidas", href: "#movimientos" },
-            { texto: "Alertas de Stock", href: "#alertas" },
+            { texto: "Entradas / Salidas", href: "#movimientos", vista: "inventario" },
+            { texto: "Alertas de Stock", href: "#alertas", vista: "inventario" },
             { texto: "Categorías", href: "#categorias", vista: "categorias" },
         ],
     },
@@ -134,9 +135,9 @@ const MENUS_DESPLEGABLES = [
         icono: "📈",
         titulo: "Reportes",
         enlaces: [
-            { texto: "Ventas Mensuales", href: "#ventas-mensuales" },
-            { texto: "Rotación de Inventario", href: "#rotacion" },
-            { texto: "Exportar a Excel/PDF", href: "#exportar" },
+            { texto: "Ventas Mensuales", href: "#ventas-mensuales", vista: "historial-facturas" },
+            { texto: "Rotación de Inventario", href: "#rotacion", vista: "inventario" },
+            { texto: "Exportar a Excel/PDF", href: "#exportar", vista: "historial-facturas" },
         ],
     },
 ];
@@ -192,6 +193,16 @@ export default function Dashboard({
     const rolUsuarioReal = esObjetoUsuario
         ? usuarioActual?.rol?.nombre_rol || usuarioActual?.rol || ""
         : "";
+
+    const menusVisibles = useMemo(() => {
+        return MENUS_DESPLEGABLES.map((menu) => ({
+            ...menu,
+            enlaces: menu.enlaces.filter((enlace) => {
+                if (!enlace.vista) return false;
+                return puedeVerModulo(usuarioActual, enlace.vista);
+            }),
+        })).filter((menu) => menu.enlaces.length > 0);
+    }, [usuarioActual]);
 
     const alternarMenu = (nombreMenu) => {
         setMenuAbierto((prev) => (prev === nombreMenu ? null : nombreMenu));
@@ -270,6 +281,7 @@ export default function Dashboard({
                 setCategorias(dataCat);
                 setClientes(dataCli);
             } catch {
+                // Mantiene el estado actual si falla la petición
             }
         };
 
@@ -571,7 +583,7 @@ export default function Dashboard({
                         <span className="text">Dashboard</span>
                     </a>
 
-                    {MENUS_DESPLEGABLES.map((menu) => {
+                    {menusVisibles.map((menu) => {
                         const estaAbierto = menuAbierto === menu.id;
                         return (
                             <div className="nav-dropdown" key={menu.id}>
@@ -610,10 +622,12 @@ export default function Dashboard({
                         );
                     })}
 
-                    <a href="#configuracion" className="nav-item">
-                        <span className="icon">⚙️</span>
-                        <span className="text">Configuración</span>
-                    </a>
+                    {puedeVerModulo(usuarioActual, "configuracion") && (
+                        <a href="#configuracion" className="nav-item">
+                            <span className="icon">⚙️</span>
+                            <span className="text">Configuración</span>
+                        </a>
+                    )}
                 </nav>
 
                 <div className="sidebar-footer">
@@ -753,13 +767,13 @@ export default function Dashboard({
                                         <td>{fila.fecha}</td>
                                         <td>{fila.total}</td>
                                         <td>
-                                                <span
-                                                    className={`status ${
-                                                        fila.esPagada ? "paid" : "pending"
-                                                    }`}
-                                                >
-                                                    {fila.estado}
-                                                </span>
+                                            <span
+                                                className={`status ${
+                                                    fila.esPagada ? "paid" : "pending"
+                                                }`}
+                                            >
+                                                {fila.estado}
+                                            </span>
                                         </td>
                                     </tr>
                                 ))
