@@ -5,6 +5,7 @@ export default function Header({
                                    nombreUsuario,
                                    onIrDashboard,
                                    onIrUsuarios,
+                                   onIrRoles,
                                    onIrInventario,
                                    onIrVentas,
                                }) {
@@ -31,6 +32,13 @@ export default function Header({
                         onClick={onIrUsuarios}
                     >
                         Usuarios
+                    </button>
+                    <button
+                        type="button"
+                        className={`nav-item ${vistaActiva === "roles" ? "active" : ""}`}
+                        onClick={onIrRoles}
+                    >
+                        Roles
                     </button>
                     <button
                         type="button"

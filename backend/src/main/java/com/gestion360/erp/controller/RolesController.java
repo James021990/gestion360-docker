@@ -23,7 +23,7 @@ public class RolesController {
         return ResponseEntity.ok(lista);
     }
 
-    @GetMapping("/id")
+    @GetMapping("/{id}")
     public ResponseEntity<Roles> getById(@PathVariable Long id) {
         return rolesService.buscarPorId(id)
                 .map(rol -> ResponseEntity.ok(rol))

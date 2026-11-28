@@ -64,13 +64,25 @@ export default function Login({ onLoginExitoso }) {
                 return;
             }
 
+            // Normalizamos el objeto para asegurar que siempre tenga id_usuario, nombre y correo
+            const usuarioAutenticado = {
+                ...datos,
+                id_usuario: datos.id_usuario ?? datos.id ?? null,
+                nombre: datos.nombre_completo || datos.nombre || correoLimpio,
+                nombre_completo: datos.nombre_completo || datos.nombre || correoLimpio,
+                correo: datos.correo || correoLimpio,
+                email: datos.correo || correoLimpio,
+            };
+
             setEsError(false);
-            setMensaje(`¡Bienvenido, ${datos.nombre_completo || correoLimpio}! Ingresando al sistema...`);
+            setMensaje(
+                `¡Bienvenido, ${usuarioAutenticado.nombre_completo}! Ingresando al sistema...`
+            );
 
             timeoutRef.current = setTimeout(() => {
                 setCargando(false);
                 if (typeof onLoginExitoso === "function") {
-                    onLoginExitoso(datos.correo || correoLimpio);
+                    onLoginExitoso(usuarioAutenticado);
                 }
             }, 1000);
         } catch {

@@ -5,16 +5,13 @@ import Ventas from "./components/Ventas";
 import Categorias from "./components/Categorias";
 import Productos from "./components/Productos";
 import Usuarios from "./components/Usuarios";
+import Roles from "./components/Roles";
 import HistorialFacturas from "./components/HistorialFacturas";
 import Login from "./components/Login";
 
 export default function App() {
-  const [vistaActual, setVistaActual] = useState("dashboard");
-  const [usuarioActual, setUsuarioActual] = useState({
-    id_usuario: 1,
-    nombre: "Yeins Gómez",
-    email: "yeins@gestion360.com",
-  });
+  const [vistaActual, setVistaActual] = useState("login");
+  const [usuarioActual, setUsuarioActual] = useState(null);
 
   const cerrarSesion = () => {
     setUsuarioActual(null);
@@ -22,18 +19,14 @@ export default function App() {
   };
 
   const manejarLoginExitoso = (usuarioRecibido) => {
-    setUsuarioActual(
-        usuarioRecibido || {
-          id_usuario: 1,
-          nombre: "Yeins Gómez",
-          email: "yeins@gestion360.com",
-        }
-    );
+    if (!usuarioRecibido) return;
+    setUsuarioActual(usuarioRecibido);
     setVistaActual("dashboard");
   };
 
   const irDashboard = () => setVistaActual("dashboard");
   const irUsuarios = () => setVistaActual("usuarios");
+  const irRoles = () => setVistaActual("roles");
   const irProductos = () => setVistaActual("productos");
   const irCategorias = () => setVistaActual("categorias");
   const irVentas = () => setVistaActual("ventas");
@@ -47,7 +40,7 @@ export default function App() {
   const usuarioCorreo =
       typeof usuarioActual === "string"
           ? usuarioActual
-          : usuarioActual?.email || "";
+          : usuarioActual?.correo || usuarioActual?.email || "";
 
   if (vistaActual === "usuarios") {
     return (
@@ -55,6 +48,24 @@ export default function App() {
             usuarioActual={usuarioActual}
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
+            onIrInventario={irProductos}
+            onIrCategorias={irCategorias}
+            onIrVentas={irVentas}
+            onIrHistorialFacturas={irHistorialFacturas}
+            onIrClientes={irClientes}
+            onCerrarSesion={cerrarSesion}
+        />
+    );
+  }
+
+  if (vistaActual === "roles") {
+    return (
+        <Roles
+            usuarioActual={usuarioActual}
+            onIrDashboard={irDashboard}
+            onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
             onIrInventario={irProductos}
             onIrCategorias={irCategorias}
             onIrVentas={irVentas}
@@ -71,6 +82,7 @@ export default function App() {
             usuarioActual={usuarioActual}
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
             onIrVentas={irVentas}
         />
     );
@@ -82,6 +94,7 @@ export default function App() {
             usuarioActual={usuarioActual}
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
             onIrInventario={irProductos}
             onIrCategorias={irCategorias}
             onIrNuevaVenta={irVentas}
@@ -99,6 +112,7 @@ export default function App() {
             usuarioActual={usuarioActual}
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
             onIrInventario={irProductos}
             onIrCategorias={irCategorias}
             onIrVentas={irVentas}
@@ -115,6 +129,7 @@ export default function App() {
             usuarioActual={usuarioActual}
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
             onIrInventario={irProductos}
             onIrCategorias={irCategorias}
             onIrVentas={irVentas}
@@ -131,6 +146,7 @@ export default function App() {
             usuarioActual={usuarioActual}
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
             onIrInventario={irProductos}
             onIrCategorias={irCategorias}
             onIrVentas={irVentas}
@@ -146,6 +162,7 @@ export default function App() {
       <Dashboard
           usuarioCorreo={usuarioCorreo}
           onIrUsuarios={irUsuarios}
+          onIrRoles={irRoles}
           onIrInventario={irProductos}
           onIrProductos={irProductos}
           onIrCategorias={irCategorias}
