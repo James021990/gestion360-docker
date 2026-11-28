@@ -3,59 +3,91 @@ import Chart from "chart.js/auto";
 import "../styles/dashboard.css";
 import logo from "../assets/logo.png";
 
-const API_FACTURAS_URL = "http://localhost:8080/api/facturas";
-const API_DETALLE_URL = "http://localhost:8080/api/detalle_factura";
-const API_PRODUCTOS_URL = "http://localhost:8080/api/productos";
-const API_CATEGORIAS_URL = "http://localhost:8080/api/categorias";
-const API_CLIENTES_URL = "http://localhost:8080/api/clientes";
+const API_BASE = "http://localhost:8080/api";
+const API_FACTURAS_URL = `${API_BASE}/facturas`;
+const API_DETALLE_URL = `${API_BASE}/detalle_factura`;
+const API_PRODUCTOS_URL = `${API_BASE}/productos`;
+const API_CATEGORIAS_URL = `${API_BASE}/categorias`;
+const API_CLIENTES_URL = `${API_BASE}/clientes`;
 
-const MESES_LABELS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct"];
 const COLORES_CATEGORIAS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
+const CANTIDAD_MESES_GRAFICO = 10;
 
-const extraerStock = (prod) => {
-    const raw = prod?.stock ?? prod?.cantidad ?? prod?.existencias ?? 0;
-    const num = Number(raw);
-    return Number.isFinite(num) ? num : 0;
-};
+const obtenerFechaRawFactura = (factura) =>
+    factura?.fecha_emision ??
+    factura?.fechaEmision ??
+    factura?.fecha ??
+    factura?.created_at ??
+    factura?.createdAt ??
+    null;
 
-const extraerMesIndice = (factura) => {
-    const fechaRaw =
-        factura?.fecha_emision ??
-        factura?.fechaEmision ??
-        factura?.fecha ??
-        factura?.created_at ??
-        factura?.createdAt;
-
+const extraerAnioMesFactura = (factura, anioPorDefecto) => {
+    const fechaRaw = obtenerFechaRawFactura(factura);
     if (!fechaRaw) return null;
 
     if (Array.isArray(fechaRaw) && fechaRaw.length >= 2) {
-        const idx = Number(fechaRaw[1]) - 1;
-        return idx >= 0 && idx < 12 ? idx : null;
+        const anio = Number(fechaRaw[0]) || anioPorDefecto;
+        const mesIdx = Number(fechaRaw[1]) - 1;
+        return mesIdx >= 0 && mesIdx < 12 ? { anio, mesIdx } : null;
     }
 
     const texto = String(fechaRaw).trim();
-    const matchIso = texto.match(/^\d{4}[-/](\d{2})/);
+    const matchIso = texto.match(/^(\d{4})[-/](\d{2})/);
     if (matchIso) {
-        const idx = Number(matchIso[1]) - 1;
-        return idx >= 0 && idx < 12 ? idx : null;
+        const anio = Number(matchIso[1]);
+        const mesIdx = Number(matchIso[2]) - 1;
+        return mesIdx >= 0 && mesIdx < 12 ? { anio, mesIdx } : null;
     }
 
     const fechaObj = new Date(texto);
     if (!Number.isNaN(fechaObj.getTime())) {
-        return fechaObj.getMonth();
+        return { anio: fechaObj.getFullYear(), mesIdx: fechaObj.getMonth() };
     }
 
     return null;
 };
 
+const construirVentanaMesesActual = (cantidad = CANTIDAD_MESES_GRAFICO) => {
+    const hoy = new Date();
+    const meses = [];
+
+    for (let i = cantidad - 1; i >= 0; i--) {
+        const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+        const anio = fecha.getFullYear();
+        const mesIdx = fecha.getMonth();
+        const etiquetaBase = fecha
+            .toLocaleDateString("es-CO", { month: "short" })
+            .replace(".", "");
+        const etiquetaCapitalizada =
+            etiquetaBase.charAt(0).toUpperCase() + etiquetaBase.slice(1);
+
+        meses.push({
+            anio,
+            mesIdx,
+            etiqueta:
+                anio !== hoy.getFullYear()
+                    ? `${etiquetaCapitalizada} ${String(anio).slice(-2)}`
+                    : etiquetaCapitalizada,
+            total: 0,
+        });
+    }
+
+    return meses;
+};
+
+const extraerStock = (prod) => {
+    const num = Number(prod?.stock ?? prod?.cantidad ?? prod?.existencias ?? 0);
+    return Number.isFinite(num) ? num : 0;
+};
+
 const extraerTotalFactura = (factura) => {
-    const raw =
+    const num = Number(
         factura?.total ??
         factura?.total_a_pagar ??
         factura?.totalAPagar ??
         factura?.subtotal ??
-        0;
-    const num = Number(raw);
+        0
+    );
     return Number.isFinite(num) ? num : 0;
 };
 
@@ -71,9 +103,55 @@ const formatoNumero = (valor) =>
         maximumFractionDigits: 0,
     }).format(Number(valor) || 0);
 
+const MENUS_DESPLEGABLES = [
+    {
+        id: "usuarios",
+        icono: "👥",
+        titulo: "Gestión Usuarios",
+        enlaces: [
+            { texto: "Lista de Usuarios", href: "#usuarios", vista: "usuarios" },
+            { texto: "Roles y Permisos", href: "#roles", vista: "roles" },
+            { texto: "Auditoría de Sesiones", href: "#auditoria" },
+        ],
+    },
+    {
+        id: "inventario",
+        icono: "📦",
+        titulo: "Inventario",
+        enlaces: [
+            { texto: "Catálogo Productos", href: "#catalogo", vista: "inventario" },
+            { texto: "Entradas / Salidas", href: "#movimientos" },
+            { texto: "Alertas de Stock", href: "#alertas" },
+            { texto: "Categorías", href: "#categorias", vista: "categorias" },
+        ],
+    },
+    {
+        id: "ventas",
+        icono: "💳",
+        titulo: "Ventas",
+        enlaces: [
+            { texto: "Nueva Venta (POS)", href: "#pos", vista: "ventas" },
+            { texto: "Historial Facturas", href: "#facturas", vista: "historial-facturas" },
+            { texto: "Clientes", href: "#clientes", vista: "clientes" },
+        ],
+    },
+    {
+        id: "reportes",
+        icono: "📈",
+        titulo: "Reportes",
+        enlaces: [
+            { texto: "Ventas Mensuales", href: "#ventas-mensuales" },
+            { texto: "Rotación de Inventario", href: "#rotacion" },
+            { texto: "Exportar a Excel/PDF", href: "#exportar" },
+        ],
+    },
+];
+
 export default function Dashboard({
+                                      usuarioActual,
                                       usuarioCorreo,
                                       onIrUsuarios,
+                                      onIrRoles,
                                       onIrInventario,
                                       onIrProductos,
                                       onIrCategorias,
@@ -95,6 +173,31 @@ export default function Dashboard({
     const salesChartInstance = useRef(null);
     const categoriesChartInstance = useRef(null);
 
+    const esObjetoUsuario = typeof usuarioActual === "object" && usuarioActual !== null;
+
+    const idUsuarioReal = esObjetoUsuario
+        ? usuarioActual?.id_usuario ?? usuarioActual?.id ?? null
+        : null;
+
+    const nombreUsuarioReal =
+        typeof usuarioActual === "string"
+            ? usuarioActual
+            : usuarioActual?.nombre_completo ||
+            usuarioActual?.nombre ||
+            usuarioActual?.correo ||
+            usuarioActual?.email ||
+            usuarioCorreo ||
+            "Usuario";
+
+    const correoUsuarioReal =
+        typeof usuarioActual === "string"
+            ? usuarioActual
+            : usuarioActual?.correo || usuarioActual?.email || usuarioCorreo || "";
+
+    const rolUsuarioReal = esObjetoUsuario
+        ? usuarioActual?.rol?.nombre_rol || usuarioActual?.rol || ""
+        : "";
+
     const alternarMenu = (nombreMenu) => {
         setMenuAbierto((prev) => (prev === nombreMenu ? null : nombreMenu));
     };
@@ -102,9 +205,7 @@ export default function Dashboard({
     const manejarCerrarSesion = (e) => {
         e.preventDefault();
         setMenuAbierto(null);
-        if (typeof onCerrarSesion === "function") {
-            onCerrarSesion();
-        }
+        onCerrarSesion?.();
     };
 
     const manejarClicEnlace = (e, enlace) => {
@@ -112,20 +213,22 @@ export default function Dashboard({
         e.preventDefault();
         setMenuAbierto(null);
 
-        if (enlace.vista === "usuarios") {
-            if (typeof onIrUsuarios === "function") onIrUsuarios();
-        } else if (enlace.vista === "inventario" || enlace.vista === "productos") {
+        const accionesPorVista = {
+            usuarios: onIrUsuarios,
+            roles: onIrRoles,
+            categorias: onIrCategorias,
+            ventas: onIrVentas,
+            "historial-facturas": onIrHistorialFacturas,
+            clientes: onIrClientes,
+        };
+
+        if (enlace.vista === "inventario" || enlace.vista === "productos") {
             if (typeof onIrProductos === "function") onIrProductos();
-            else if (typeof onIrInventario === "function") onIrInventario();
-        } else if (enlace.vista === "categorias") {
-            if (typeof onIrCategorias === "function") onIrCategorias();
-        } else if (enlace.vista === "ventas") {
-            if (typeof onIrVentas === "function") onIrVentas();
-        } else if (enlace.vista === "historial-facturas") {
-            if (typeof onIrHistorialFacturas === "function") onIrHistorialFacturas();
-        } else if (enlace.vista === "clientes") {
-            if (typeof onIrClientes === "function") onIrClientes();
+            else onIrInventario?.();
+            return;
         }
+
+        accionesPorVista[enlace.vista]?.();
     };
 
     const manejarVerTodasVentas = (e) => {
@@ -143,31 +246,35 @@ export default function Dashboard({
 
         const cargarDatosDashboard = async () => {
             try {
-                const [resFact, resDet, resProd, resCat, resCli] = await Promise.all([
-                    fetch(API_FACTURAS_URL).catch(() => null),
-                    fetch(API_DETALLE_URL).catch(() => null),
-                    fetch(API_PRODUCTOS_URL).catch(() => null),
-                    fetch(API_CATEGORIAS_URL).catch(() => null),
-                    fetch(API_CLIENTES_URL).catch(() => null),
-                ]);
+                const endpoints = [
+                    API_FACTURAS_URL,
+                    API_DETALLE_URL,
+                    API_PRODUCTOS_URL,
+                    API_CATEGORIAS_URL,
+                    API_CLIENTES_URL,
+                ];
 
-                const [dataFact, dataDet, dataProd, dataCat, dataCli] = await Promise.all([
-                    resFact && resFact.ok ? resFact.json() : Promise.resolve([]),
-                    resDet && resDet.ok ? resDet.json() : Promise.resolve([]),
-                    resProd && resProd.ok ? resProd.json() : Promise.resolve([]),
-                    resCat && resCat.ok ? resCat.json() : Promise.resolve([]),
-                    resCli && resCli.ok ? resCli.json() : Promise.resolve([]),
-                ]);
+                const respuestas = await Promise.all(
+                    endpoints.map((url) => fetch(url).catch(() => null))
+                );
+
+                const datos = await Promise.all(
+                    respuestas.map((res) => (res && res.ok ? res.json() : Promise.resolve([])))
+                );
 
                 if (!activo) return;
 
-                setFacturas(Array.isArray(dataFact) ? dataFact : []);
-                setDetalles(Array.isArray(dataDet) ? dataDet : []);
-                setProductos(Array.isArray(dataProd) ? dataProd : []);
-                setCategorias(Array.isArray(dataCat) ? dataCat : []);
-                setClientes(Array.isArray(dataCli) ? dataCli : []);
+                const [dataFact, dataDet, dataProd, dataCat, dataCli] = datos.map((item) =>
+                    Array.isArray(item) ? item : []
+                );
+
+                setFacturas(dataFact);
+                setDetalles(dataDet);
+                setProductos(dataProd);
+                setCategorias(dataCat);
+                setClientes(dataCli);
             } catch {
-                // Mantiene arreglos vacíos si falla la petición
+                // Mantiene el estado actual si falla la petición
             }
         };
 
@@ -177,7 +284,6 @@ export default function Dashboard({
         };
     }, []);
 
-    // Solo productos con stock > 0 para no mostrar productos sin stock
     const productosConStock = useMemo(
         () => productos.filter((p) => extraerStock(p) > 0),
         [productos]
@@ -187,46 +293,20 @@ export default function Dashboard({
         const ahora = new Date();
         const mesActual = ahora.getMonth();
         const anioActual = ahora.getFullYear();
+        const mesAnterior = mesActual > 0 ? mesActual - 1 : 11;
+        const anioMesAnterior = mesActual > 0 ? anioActual : anioActual - 1;
 
         let ventasMesActual = 0;
         let ventasMesAnterior = 0;
 
         facturas.forEach((f) => {
             const totalFac = extraerTotalFactura(f);
-            const fechaRaw =
-                f?.fecha_emision ??
-                f?.fechaEmision ??
-                f?.fecha ??
-                f?.created_at ??
-                f?.createdAt;
+            const infoFecha = extraerAnioMesFactura(f, anioActual);
+            if (!infoFecha) return;
 
-            let mesIdx = extraerMesIndice(f);
-            let anioFac = anioActual;
-
-            if (Array.isArray(fechaRaw) && fechaRaw.length >= 2) {
-                anioFac = Number(fechaRaw[0]) || anioActual;
-                mesIdx = Number(fechaRaw[1]) - 1;
-            } else if (fechaRaw) {
-                const texto = String(fechaRaw).trim();
-                const matchIso = texto.match(/^(\d{4})[-/](\d{2})/);
-                if (matchIso) {
-                    anioFac = Number(matchIso[1]);
-                    mesIdx = Number(matchIso[2]) - 1;
-                } else {
-                    const fechaObj = new Date(texto);
-                    if (!Number.isNaN(fechaObj.getTime())) {
-                        anioFac = fechaObj.getFullYear();
-                        mesIdx = fechaObj.getMonth();
-                    }
-                }
-            }
-
-            if (mesIdx === mesActual && anioFac === anioActual) {
+            if (infoFecha.mesIdx === mesActual && infoFecha.anio === anioActual) {
                 ventasMesActual += totalFac;
-            } else if (
-                (mesActual > 0 && mesIdx === mesActual - 1 && anioFac === anioActual) ||
-                (mesActual === 0 && mesIdx === 11 && anioFac === anioActual - 1)
-            ) {
+            } else if (infoFecha.mesIdx === mesAnterior && infoFecha.anio === anioMesAnterior) {
                 ventasMesAnterior += totalFac;
             }
         });
@@ -265,7 +345,6 @@ export default function Dashboard({
                         .filter(Boolean)
                 ).size;
 
-        // Productos con stock bajo pero mayor a 0 (si quieres incluir 0, cambia s > 0 && s <= 10 por s <= 10)
         const alertasStock = productos.filter((p) => {
             const s = extraerStock(p);
             return s > 0 && s <= 10;
@@ -290,14 +369,25 @@ export default function Dashboard({
     }, [facturas, productos, productosConStock, categorias, clientes]);
 
     const datosVentasMensuales = useMemo(() => {
-        const acumulados = Array(10).fill(0);
+        const anioActual = new Date().getFullYear();
+        const ventana = construirVentanaMesesActual(CANTIDAD_MESES_GRAFICO);
+
         facturas.forEach((f) => {
-            const mesIdx = extraerMesIndice(f);
-            if (mesIdx !== null && mesIdx < 10) {
-                acumulados[mesIdx] += extraerTotalFactura(f);
+            const infoFecha = extraerAnioMesFactura(f, anioActual);
+            if (!infoFecha) return;
+
+            const puntoMes = ventana.find(
+                (m) => m.anio === infoFecha.anio && m.mesIdx === infoFecha.mesIdx
+            );
+            if (puntoMes) {
+                puntoMes.total += extraerTotalFactura(f);
             }
         });
-        return acumulados;
+
+        return {
+            labels: ventana.map((m) => m.etiqueta),
+            data: ventana.map((m) => m.total),
+        };
     }, [facturas]);
 
     const datosCategorias = useMemo(() => {
@@ -347,7 +437,9 @@ export default function Dashboard({
                 det?.idProducto;
 
             const prodFull =
-                (idP !== undefined && idP !== null && mapaProd.get(String(idP))) || prodDet || null;
+                (idP !== undefined && idP !== null && mapaProd.get(String(idP))) ||
+                prodDet ||
+                null;
             const catNombre = obtenerNombreCategoriaProd(prodFull);
             const cant = Number(det?.cantidad ?? 1) || 1;
             const monto =
@@ -391,13 +483,13 @@ export default function Dashboard({
             .map((f, idx) => {
                 const idFac = f?.id_factura ?? f?.idFactura ?? f?.id ?? idx;
                 const estado = f?.estado_factura ?? f?.estado ?? "Completada";
+                const estadoLower = String(estado).toLowerCase();
                 const esPagada =
-                    String(estado).toLowerCase().includes("complet") ||
-                    String(estado).toLowerCase().includes("pagad");
+                    estadoLower.includes("complet") || estadoLower.includes("pagad");
                 return {
                     id: f?.numero_factura ?? f?.numeroFactura ?? `#FAC-${idFac}`,
                     cliente: f?.cliente?.nombre_o_razon_social ?? f?.cliente?.nombre ?? "Cliente",
-                    fecha: String(f?.fecha_emision ?? f?.fechaEmision ?? f?.fecha ?? "—"),
+                    fecha: String(obtenerFechaRawFactura(f) ?? "—"),
                     total: formatoMoneda(extraerTotalFactura(f)),
                     estado,
                     esPagada,
@@ -407,18 +499,15 @@ export default function Dashboard({
 
     useEffect(() => {
         if (salesCanvasRef.current) {
-            if (salesChartInstance.current) {
-                salesChartInstance.current.destroy();
-            }
-
+            salesChartInstance.current?.destroy();
             salesChartInstance.current = new Chart(salesCanvasRef.current.getContext("2d"), {
                 type: "line",
                 data: {
-                    labels: MESES_LABELS,
+                    labels: datosVentasMensuales.labels,
                     datasets: [
                         {
                             label: "Ventas ($ COP)",
-                            data: datosVentasMensuales,
+                            data: datosVentasMensuales.data,
                             borderColor: "#2563eb",
                             backgroundColor: "rgba(37, 99, 235, 0.1)",
                             fill: true,
@@ -434,83 +523,45 @@ export default function Dashboard({
         }
 
         if (categoriesCanvasRef.current) {
-            if (categoriesChartInstance.current) {
-                categoriesChartInstance.current.destroy();
-            }
-
-            categoriesChartInstance.current = new Chart(categoriesCanvasRef.current.getContext("2d"), {
-                type: "doughnut",
-                data: {
-                    labels: datosCategorias.labels,
-                    datasets: [
-                        {
-                            data: datosCategorias.data,
-                            backgroundColor: datosCategorias.labels.map(
-                                (_, idx) => COLORES_CATEGORIAS[idx % COLORES_CATEGORIAS.length]
-                            ),
-                        },
-                    ],
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                },
-            });
+            categoriesChartInstance.current?.destroy();
+            categoriesChartInstance.current = new Chart(
+                categoriesCanvasRef.current.getContext("2d"),
+                {
+                    type: "doughnut",
+                    data: {
+                        labels: datosCategorias.labels,
+                        datasets: [
+                            {
+                                data: datosCategorias.data,
+                                backgroundColor: datosCategorias.labels.map(
+                                    (_, idx) => COLORES_CATEGORIAS[idx % COLORES_CATEGORIAS.length]
+                                ),
+                            },
+                        ],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                    },
+                }
+            );
         }
 
         return () => {
-            if (salesChartInstance.current) {
-                salesChartInstance.current.destroy();
-            }
-            if (categoriesChartInstance.current) {
-                categoriesChartInstance.current.destroy();
-            }
+            salesChartInstance.current?.destroy();
+            categoriesChartInstance.current?.destroy();
         };
     }, [datosVentasMensuales, datosCategorias]);
 
-    const menusDesplegables = [
-        {
-            id: "usuarios",
-            icono: "👥",
-            titulo: "Gestión Usuarios",
-            enlaces: [
-                { texto: "Lista de Usuarios", href: "#usuarios", vista: "usuarios" },
-                { texto: "Roles y Permisos", href: "#roles" },
-                { texto: "Auditoría de Sesiones", href: "#auditoria" },
-            ],
-        },
-        {
-            id: "inventario",
-            icono: "📦",
-            titulo: "Inventario",
-            enlaces: [
-                { texto: "Catálogo Productos", href: "#catalogo", vista: "inventario" },
-                { texto: "Entradas / Salidas", href: "#movimientos" },
-                { texto: "Alertas de Stock", href: "#alertas" },
-                { texto: "Categorías", href: "#categorias", vista: "categorias" },
-            ],
-        },
-        {
-            id: "ventas",
-            icono: "💳",
-            titulo: "Ventas",
-            enlaces: [
-                { texto: "Nueva Venta (POS)", href: "#pos", vista: "ventas" },
-                { texto: "Historial Facturas", href: "#facturas", vista: "historial-facturas" },
-                { texto: "Clientes", href: "#clientes", vista: "clientes" },
-            ],
-        },
-        {
-            id: "reportes",
-            icono: "📈",
-            titulo: "Reportes",
-            enlaces: [
-                { texto: "Ventas Mensuales", href: "#ventas-mensuales" },
-                { texto: "Rotación de Inventario", href: "#rotacion" },
-                { texto: "Exportar a Excel/PDF", href: "#exportar" },
-            ],
-        },
-    ];
+    const tituloGraficoVentas = `Comportamiento de Ventas (${new Date().getFullYear()})`;
+    const detalleUsuario =
+        [
+            rolUsuarioReal,
+            correoUsuarioReal,
+            idUsuarioReal ? `ID #${idUsuarioReal}` : null,
+        ]
+            .filter(Boolean)
+            .join(" · ") || "Sesión activa";
 
     return (
         <div className="dashboard-layout">
@@ -525,7 +576,7 @@ export default function Dashboard({
                         <span className="text">Dashboard</span>
                     </a>
 
-                    {menusDesplegables.map((menu) => {
+                    {MENUS_DESPLEGABLES.map((menu) => {
                         const estaAbierto = menuAbierto === menu.id;
                         return (
                             <div className="nav-dropdown" key={menu.id}>
@@ -571,11 +622,7 @@ export default function Dashboard({
                 </nav>
 
                 <div className="sidebar-footer">
-                    <a
-                        href="#logout"
-                        className="logout-btn"
-                        onClick={manejarCerrarSesion}
-                    >
+                    <a href="#logout" className="logout-btn" onClick={manejarCerrarSesion}>
                         <span className="icon">🚪</span>
                         <span className="text">Cerrar Sesión</span>
                     </a>
@@ -600,10 +647,8 @@ export default function Dashboard({
                         <div className="user-profile">
                             <span className="avatar">👤</span>
                             <div className="user-info">
-                                <span className="user-name">Yeins Gómez</span>
-                                <span className="user-role">
-                                    {usuarioCorreo ? `Administrador · ${usuarioCorreo}` : "Administrador"}
-                                </span>
+                                <span className="user-name">{nombreUsuarioReal}</span>
+                                <span className="user-role">{detalleUsuario}</span>
                             </div>
                         </div>
                     </div>
@@ -662,7 +707,7 @@ export default function Dashboard({
                     <section className="charts-grid">
                         <div className="chart-card">
                             <div className="card-header">
-                                <h2>Comportamiento de Ventas (2026)</h2>
+                                <h2>{tituloGraficoVentas}</h2>
                             </div>
                             <div className="chart-container">
                                 <canvas ref={salesCanvasRef} id="salesChart"></canvas>
@@ -682,11 +727,7 @@ export default function Dashboard({
                     <section className="table-card">
                         <div className="card-header">
                             <h2>Últimas Ventas Registradas</h2>
-                            <a
-                                href="#ventas"
-                                className="view-all"
-                                onClick={manejarVerTodasVentas}
-                            >
+                            <a href="#ventas" className="view-all" onClick={manejarVerTodasVentas}>
                                 Ver todas →
                             </a>
                         </div>
@@ -703,7 +744,9 @@ export default function Dashboard({
                             <tbody>
                             {ultimasVentasReporte.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5}>No hay facturas registradas en la base de datos.</td>
+                                    <td colSpan={5}>
+                                        No hay facturas registradas en la base de datos.
+                                    </td>
                                 </tr>
                             ) : (
                                 ultimasVentasReporte.map((fila, idx) => (
@@ -715,7 +758,11 @@ export default function Dashboard({
                                         <td>{fila.fecha}</td>
                                         <td>{fila.total}</td>
                                         <td>
-                                                <span className={`status ${fila.esPagada ? "paid" : "pending"}`}>
+                                                <span
+                                                    className={`status ${
+                                                        fila.esPagada ? "paid" : "pending"
+                                                    }`}
+                                                >
                                                     {fila.estado}
                                                 </span>
                                         </td>
