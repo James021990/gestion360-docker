@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class AuditoriaSesiones {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_auditoria_sesiones;
@@ -22,8 +23,22 @@ public class AuditoriaSesiones {
     @NotBlank(message = "La acción es necesaria")
     private String accion;
 
-    @NotBlank( message = "La IP del dispositivo es obligatoria")
+    @NotBlank(message = "La IP del dispositivo es obligatoria")
     private String ip_dispositivo;
+
+    private String metodo_http;
+
+    private String endpoint;
+
+    private String user_agent;
+
+    private String estado;
+
+    private LocalDateTime fecha_inicio;
+
+    private LocalDateTime ultima_actividad;
+
+    private LocalDateTime fecha_fin;
 
     private LocalDateTime fecha_hora;
 
@@ -34,6 +49,18 @@ public class AuditoriaSesiones {
 
     @PrePersist
     protected void prePersist() {
-        this.fecha_hora = LocalDateTime.now();
+        LocalDateTime ahora = LocalDateTime.now();
+        if (this.fecha_hora == null) {
+            this.fecha_hora = ahora;
+        }
+        if (this.fecha_inicio == null) {
+            this.fecha_inicio = ahora;
+        }
+        if (this.ultima_actividad == null) {
+            this.ultima_actividad = ahora;
+        }
+        if (this.estado == null || this.estado.isBlank()) {
+            this.estado = "ACTIVA";
+        }
     }
 }

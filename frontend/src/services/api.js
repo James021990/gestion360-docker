@@ -64,6 +64,7 @@ export function obtenerUsuarioActual() {
 
 export function construirHeaders(headersExtra = {}) {
     const rol = obtenerRolActual();
+    const usuario = obtenerUsuarioActual();
     const esFormData =
         typeof FormData !== "undefined" && headersExtra instanceof FormData;
 
@@ -74,6 +75,16 @@ export function construirHeaders(headersExtra = {}) {
 
     if (rol) {
         headers["X-User-Role"] = rol;
+    }
+
+    const idUsuario = usuario?.id_usuario ?? usuario?.idUsuario ?? usuario?.id;
+    if (idUsuario !== undefined && idUsuario !== null && String(idUsuario).trim() !== "") {
+        headers["X-Usuario-Id"] = String(idUsuario).trim();
+    }
+
+    const correoUsuario = usuario?.correo ?? usuario?.email;
+    if (correoUsuario && String(correoUsuario).trim() !== "") {
+        headers["X-Usuario"] = String(correoUsuario).trim();
     }
 
     return headers;
