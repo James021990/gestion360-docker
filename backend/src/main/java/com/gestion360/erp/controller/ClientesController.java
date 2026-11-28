@@ -1,7 +1,9 @@
 package com.gestion360.erp.controller;
 
 import com.gestion360.erp.model.Clientes;
+import com.gestion360.erp.security.AutorizacionHelper;
 import com.gestion360.erp.service.IClientesService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,26 +19,42 @@ public class ClientesController {
     private IClientesService clientesService;
 
     @GetMapping
-    public ResponseEntity<List<Clientes>> getAll(){
+    public ResponseEntity<?> getAll(HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "VER_CLIENTES");
+        if (denegado != null) {
+            return denegado;
+        }
         List<Clientes> lista = clientesService.listarTodos();
         return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Clientes> getById(@PathVariable Long id){
+    public ResponseEntity<?> getById(@PathVariable Long id, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "VER_CLIENTES");
+        if (denegado != null) {
+            return denegado;
+        }
         return clientesService.buscarPorId(id)
                 .map(cliente -> ResponseEntity.ok(cliente))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Clientes> create(@RequestBody Clientes clientes){
+    public ResponseEntity<?> create(@RequestBody Clientes clientes, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_CLIENTES");
+        if (denegado != null) {
+            return denegado;
+        }
         Clientes nuevoCliente = clientesService.guardar(clientes);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoCliente);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Clientes> update(@PathVariable Long id, @RequestBody Clientes cliente){
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Clientes cliente, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_CLIENTES");
+        if (denegado != null) {
+            return denegado;
+        }
         return clientesService.buscarPorId(id)
                 .map(clienteExistente->{
                     cliente.setId_clientes(id);
@@ -47,11 +65,15 @@ public class ClientesController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id){
+    public ResponseEntity<?> delete(@PathVariable Long id, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_CLIENTES");
+        if (denegado != null) {
+            return denegado;
+        }
         return clientesService.buscarPorId(id)
                 .map(cliente ->{
                     clientesService.borrar(id);
-                    return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+                    return ResponseEntity.noContent().build();
                 })
                 .orElseGet(()-> ResponseEntity.notFound().build());
     }

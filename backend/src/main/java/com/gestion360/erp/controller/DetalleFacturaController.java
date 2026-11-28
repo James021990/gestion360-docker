@@ -1,7 +1,9 @@
 package com.gestion360.erp.controller;
 
 import com.gestion360.erp.model.DetalleFactura;
+import com.gestion360.erp.security.AutorizacionHelper;
 import com.gestion360.erp.service.IDetalleFacturaService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,26 +19,42 @@ public class DetalleFacturaController {
     private IDetalleFacturaService detalleFacturaService;
 
     @GetMapping
-    public ResponseEntity<List<DetalleFactura>> getAll(){
+    public ResponseEntity<?> getAll(HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "VER_VENTAS");
+        if (denegado != null) {
+            return denegado;
+        }
         List<DetalleFactura> lista = detalleFacturaService.listarTodas();
         return ResponseEntity.ok().body(lista);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DetalleFactura> getById(@PathVariable Long id){
+    public ResponseEntity<?> getById(@PathVariable Long id, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "VER_VENTAS");
+        if (denegado != null) {
+            return denegado;
+        }
         return detalleFacturaService.buscarPorId(id)
                 .map(detalleFactura -> ResponseEntity.ok(detalleFactura))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<DetalleFactura> create(@RequestBody DetalleFactura detalleFactura){
+    public ResponseEntity<?> create(@RequestBody DetalleFactura detalleFactura, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "CREAR_VENTA");
+        if (denegado != null) {
+            return denegado;
+        }
         DetalleFactura nuevaDetalleFactura = detalleFacturaService.guardar(detalleFactura);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaDetalleFactura);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DetalleFactura> update(@PathVariable Long id, @RequestBody DetalleFactura detalleFactura){
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody DetalleFactura detalleFactura, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "CREAR_VENTA");
+        if (denegado != null) {
+            return denegado;
+        }
         return detalleFacturaService.buscarPorId(id)
                 .map(detalleFacturaExistente ->{
                     detalleFactura.setId_detalle_factura(id);
@@ -47,11 +65,15 @@ public class DetalleFacturaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id){
+    public ResponseEntity<?> delete(@PathVariable Long id, HttpServletRequest request){
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "CREAR_VENTA");
+        if (denegado != null) {
+            return denegado;
+        }
         return detalleFacturaService.buscarPorId(id)
                 .map(detalleFactura ->{
                     detalleFacturaService.borrar(id);
-                    return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+                    return ResponseEntity.noContent().build();
                 })
                 .orElseGet(()->ResponseEntity.notFound().build());
     }

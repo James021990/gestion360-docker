@@ -2,6 +2,7 @@ package com.gestion360.erp.controller;
 
 import com.gestion360.erp.dto.LoginRequestDTO;
 import com.gestion360.erp.model.Usuarios;
+import com.gestion360.erp.security.PermisosPorRol;
 import com.gestion360.erp.service.IUsuariosService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -46,12 +48,16 @@ public class AuthController {
                     .body(Map.of("mensaje", "El usuario no se encuentra activo"));
         }
 
+        String nombreRol = usuario.getRol() != null ? usuario.getRol().getNombre_rol() : null;
+        List<String> permisos = PermisosPorRol.obtenerPermisos(nombreRol);
+
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("id_usuario", usuario.getId_usuario());
         respuesta.put("nombre_completo", usuario.getNombre_completo());
         respuesta.put("correo", usuario.getCorreo());
         respuesta.put("estado", usuario.getEstado());
-        respuesta.put("rol", usuario.getRol() != null ? usuario.getRol().getNombre_rol() : null);
+        respuesta.put("rol", nombreRol);
+        respuesta.put("permisos", permisos);
 
         return ResponseEntity.ok(respuesta);
     }

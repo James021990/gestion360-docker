@@ -1,7 +1,9 @@
 package com.gestion360.erp.controller;
 
 import com.gestion360.erp.model.Categorias;
+import com.gestion360.erp.security.AutorizacionHelper;
 import com.gestion360.erp.service.ICategoriasService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,26 +19,42 @@ public class CategoriasController {
     private ICategoriasService categoriasService;
 
     @GetMapping
-    public ResponseEntity<List<Categorias>> getAll() {
+    public ResponseEntity<?> getAll(HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "VER_INVENTARIO");
+        if (denegado != null) {
+            return denegado;
+        }
         List<Categorias> lista = categoriasService.listarTodas();
         return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Categorias> getById(@PathVariable Long id){
+    public ResponseEntity<?> getById(@PathVariable Long id, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "VER_INVENTARIO");
+        if (denegado != null) {
+            return denegado;
+        }
         return categoriasService.buscarPorId(id)
                 .map(categoria -> ResponseEntity.ok(categoria))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Categorias> create(@RequestBody Categorias categoria){
+    public ResponseEntity<?> create(@RequestBody Categorias categoria, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_INVENTARIO");
+        if (denegado != null) {
+            return denegado;
+        }
         Categorias nuevaCategoria = categoriasService.guardar(categoria);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevaCategoria);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Categorias> update(@PathVariable Long id, @RequestBody Categorias categorias){
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Categorias categorias, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_INVENTARIO");
+        if (denegado != null) {
+            return denegado;
+        }
         return categoriasService.buscarPorId(id)
                 .map(categoriaExistente -> {
                     categorias.setId_categoria(id);
@@ -47,11 +65,15 @@ public class CategoriasController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id){
+    public ResponseEntity<?> delete(@PathVariable Long id, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_INVENTARIO");
+        if (denegado != null) {
+            return denegado;
+        }
         return categoriasService.buscarPorId(id)
                 .map(categorias -> {
                     categoriasService.borrar(id);
-                    return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+                    return ResponseEntity.noContent().build();
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

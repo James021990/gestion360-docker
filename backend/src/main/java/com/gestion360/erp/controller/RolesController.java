@@ -1,7 +1,9 @@
 package com.gestion360.erp.controller;
 
 import com.gestion360.erp.model.Roles;
+import com.gestion360.erp.security.AutorizacionHelper;
 import com.gestion360.erp.service.IRolesService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,26 +20,42 @@ public class RolesController {
     private IRolesService rolesService;
 
     @GetMapping
-    public ResponseEntity<List<Roles>> getAll() {
+    public ResponseEntity<?> getAll(HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_ROLES");
+        if (denegado != null) {
+            return denegado;
+        }
         List<Roles> lista = rolesService.listarTodos();
         return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Roles> getById(@PathVariable Long id) {
+    public ResponseEntity<?> getById(@PathVariable Long id, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_ROLES");
+        if (denegado != null) {
+            return denegado;
+        }
         return rolesService.buscarPorId(id)
                 .map(rol -> ResponseEntity.ok(rol))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Roles> create(@RequestBody Roles rol) {
+    public ResponseEntity<?> create(@RequestBody Roles rol, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_ROLES");
+        if (denegado != null) {
+            return denegado;
+        }
         Roles nuevoRol = rolesService.guardar(rol);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoRol);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Roles> update(@PathVariable Long id, @RequestBody Roles rol) {
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Roles rol, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_ROLES");
+        if (denegado != null) {
+            return denegado;
+        }
         return rolesService.buscarPorId(id)
                 .map(rolExistente -> {
                     rol.setId_rol(id);
@@ -48,11 +66,15 @@ public class RolesController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<?> delete(@PathVariable Long id, HttpServletRequest request) {
+        ResponseEntity<?> denegado = AutorizacionHelper.verificarPermiso(request, "GESTIONAR_ROLES");
+        if (denegado != null) {
+            return denegado;
+        }
         return rolesService.buscarPorId(id)
                 .map(rol -> {
                     rolesService.eliminar(id);
-                    return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+                    return ResponseEntity.noContent().build();
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
