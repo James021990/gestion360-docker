@@ -105,7 +105,7 @@ const MENUS_DESPLEGABLES = [
         enlaces: [
             { texto: "Lista de Usuarios", href: "#usuarios", vista: "usuarios" },
             { texto: "Roles y Permisos", href: "#roles", vista: "roles" },
-            { texto: "Auditoría de Sesiones", href: "#auditoria" },
+            { texto: "Auditoría de Sesiones", href: "#auditoria-sesiones", vista: "auditoria-sesiones" },
         ],
     },
     {
@@ -152,6 +152,7 @@ export default function Dashboard({
                                       onIrVentas,
                                       onIrHistorialFacturas,
                                       onIrClientes,
+                                      onIrAuditoriaSesiones,
                                       onCerrarSesion,
                                   }) {
     const [menuAbierto, setMenuAbierto] = useState(null);
@@ -214,6 +215,7 @@ export default function Dashboard({
             ventas: onIrVentas,
             "historial-facturas": onIrHistorialFacturas,
             clientes: onIrClientes,
+            "auditoria-sesiones": onIrAuditoriaSesiones,
         };
 
         if (enlace.vista === "inventario" || enlace.vista === "productos") {
@@ -268,7 +270,6 @@ export default function Dashboard({
                 setCategorias(dataCat);
                 setClientes(dataCli);
             } catch {
-                // Mantiene el estado actual si falla la petición
             }
         };
 

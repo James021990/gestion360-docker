@@ -7,6 +7,7 @@ import Productos from "./components/Productos";
 import Usuarios from "./components/Usuarios";
 import Roles from "./components/Roles";
 import HistorialFacturas from "./components/HistorialFacturas";
+import AuditoriaSesiones from "./components/AuditoriaSesiones";
 import Login from "./components/Login";
 import { limpiarSesionUsuario } from "./services/api";
 
@@ -34,6 +35,7 @@ export default function App() {
   const irVentas = () => setVistaActual("ventas");
   const irHistorialFacturas = () => setVistaActual("historial-facturas");
   const irClientes = () => setVistaActual("clientes");
+  const irAuditoriaSesiones = () => setVistaActual("auditoria-sesiones");
 
   if (vistaActual === "login" || !usuarioActual) {
     return <Login onLoginExitoso={manejarLoginExitoso} />;
@@ -56,6 +58,7 @@ export default function App() {
             onIrVentas={irVentas}
             onIrHistorialFacturas={irHistorialFacturas}
             onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
             onCerrarSesion={cerrarSesion}
         />
     );
@@ -73,6 +76,7 @@ export default function App() {
             onIrVentas={irVentas}
             onIrHistorialFacturas={irHistorialFacturas}
             onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
             onCerrarSesion={cerrarSesion}
         />
     );
@@ -85,7 +89,13 @@ export default function App() {
             onIrDashboard={irDashboard}
             onIrUsuarios={irUsuarios}
             onIrRoles={irRoles}
+            onIrInventario={irProductos}
+            onIrCategorias={irCategorias}
             onIrVentas={irVentas}
+            onIrHistorialFacturas={irHistorialFacturas}
+            onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
+            onCerrarSesion={cerrarSesion}
         />
     );
   }
@@ -103,6 +113,7 @@ export default function App() {
             onIrVentas={irVentas}
             onIrHistorialFacturas={irHistorialFacturas}
             onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
             onCerrarSesion={cerrarSesion}
         />
     );
@@ -120,6 +131,7 @@ export default function App() {
             onIrVentas={irVentas}
             onIrHistorialFacturas={irHistorialFacturas}
             onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
             onCerrarSesion={cerrarSesion}
         />
     );
@@ -137,6 +149,7 @@ export default function App() {
             onIrVentas={irVentas}
             onIrHistorialFacturas={irHistorialFacturas}
             onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
             onCerrarSesion={cerrarSesion}
         />
     );
@@ -155,6 +168,25 @@ export default function App() {
             onIrNuevaVenta={irVentas}
             onIrHistorialFacturas={irHistorialFacturas}
             onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
+            onCerrarSesion={cerrarSesion}
+        />
+    );
+  }
+
+  if (vistaActual === "auditoria-sesiones") {
+    return (
+        <AuditoriaSesiones
+            usuarioActual={usuarioActual}
+            onIrDashboard={irDashboard}
+            onIrUsuarios={irUsuarios}
+            onIrRoles={irRoles}
+            onIrInventario={irProductos}
+            onIrCategorias={irCategorias}
+            onIrVentas={irVentas}
+            onIrHistorialFacturas={irHistorialFacturas}
+            onIrClientes={irClientes}
+            onIrAuditoriaSesiones={irAuditoriaSesiones}
             onCerrarSesion={cerrarSesion}
         />
     );
@@ -172,6 +204,7 @@ export default function App() {
           onIrVentas={irVentas}
           onIrHistorialFacturas={irHistorialFacturas}
           onIrClientes={irClientes}
+          onIrAuditoriaSesiones={irAuditoriaSesiones}
           onCerrarSesion={cerrarSesion}
       />
   );
