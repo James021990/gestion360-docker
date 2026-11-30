@@ -1,16 +1,16 @@
-.auditoria-page {
+.categorias-page {
     min-height: 100vh;
     background-color: #f1f5f9;
     color: #0f172a;
 }
 
-.auditoria-container {
+.categorias-container {
     max-width: 1240px;
     margin: 0 auto;
     padding: 28px 20px 48px;
 }
 
-.auditoria-header {
+.categorias-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -19,27 +19,27 @@
     margin-bottom: 20px;
 }
 
-.auditoria-header h1 {
+.categorias-header h1 {
     margin: 0;
     font-size: 28px;
     font-weight: 700;
     color: #0f172a;
 }
 
-.auditoria-subtitle {
+.categorias-subtitle {
     margin: 4px 0 0;
     color: #64748b;
     font-size: 14px;
 }
 
-.auditoria-header-actions {
+.categorias-header-actions {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
 }
 
-.auditoria-total-badge {
+.categorias-total-badge {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     padding: 8px 14px;
@@ -51,12 +51,12 @@
     gap: 6px;
 }
 
-.auditoria-total-badge strong {
+.categorias-total-badge strong {
     color: #2563eb;
     font-size: 16px;
 }
 
-.auditoria-banner {
+.categorias-banner {
     padding: 12px 16px;
     border-radius: 10px;
     margin-bottom: 20px;
@@ -64,19 +64,19 @@
     font-weight: 500;
 }
 
-.auditoria-banner.exito {
+.categorias-banner.exito {
     background-color: #dcfce7;
     color: #166534;
     border: 1px solid #86efac;
 }
 
-.auditoria-banner.error {
+.categorias-banner.error {
     background-color: #fee2e2;
     color: #991b1b;
     border: 1px solid #fca5a5;
 }
 
-.auditoria-grid {
+.categorias-grid {
     display: grid;
     grid-template-columns: 380px 1fr;
     gap: 22px;
@@ -84,12 +84,12 @@
 }
 
 @media (max-width: 960px) {
-    .auditoria-grid {
+    .categorias-grid {
         grid-template-columns: 1fr;
     }
 }
 
-.auditoria-card {
+.categorias-card {
     background: #ffffff;
     border-radius: 14px;
     padding: 22px;
@@ -97,28 +97,28 @@
     border: 1px solid #e2e8f0;
 }
 
-.auditoria-card-title {
+.categorias-card-title {
     margin: 0 0 18px;
     font-size: 18px;
     font-weight: 600;
     color: #0f172a;
 }
 
-.auditoria-form-group {
+.categorias-form-group {
     display: flex;
     flex-direction: column;
     gap: 6px;
     margin-bottom: 14px;
 }
 
-.auditoria-form-group label {
+.categorias-form-group label {
     font-size: 13px;
     font-weight: 600;
     color: #334155;
 }
 
-.auditoria-page .auditoria-form-group input,
-.auditoria-page .auditoria-form-group select {
+.categorias-page .categorias-form-group input,
+.categorias-page .categorias-form-group select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
@@ -131,22 +131,22 @@
     transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
-.auditoria-page .auditoria-form-group input:focus,
-.auditoria-page .auditoria-form-group select:focus {
+.categorias-page .categorias-form-group input:focus,
+.categorias-page .categorias-form-group select:focus {
     outline: none;
     border-color: #2563eb;
     background-color: #ffffff;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
-.auditoria-form-actions {
+.categorias-form-actions {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
     margin-top: 18px;
 }
 
-.btn-aud-primary {
+.btn-cat-primary {
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #ffffff;
     border: none;
@@ -158,17 +158,17 @@
     transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.btn-aud-primary:hover:not(:disabled) {
+.btn-cat-primary:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
 }
 
-.btn-aud-primary:disabled {
+.btn-cat-primary:disabled {
     opacity: 0.65;
     cursor: not-allowed;
 }
 
-.btn-aud-secondary {
+.btn-cat-secondary {
     background: #f1f5f9;
     color: #334155;
     border: 1px solid #cbd5e1;
@@ -180,11 +180,11 @@
     transition: background-color 0.15s;
 }
 
-.btn-aud-secondary:hover:not(:disabled) {
+.btn-cat-secondary:hover:not(:disabled) {
     background: #e2e8f0;
 }
 
-.auditoria-list-header {
+.categorias-list-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -192,11 +192,11 @@
     margin-bottom: 14px;
 }
 
-.auditoria-search {
+.categorias-search {
     margin-bottom: 14px;
 }
 
-.auditoria-search input {
+.categorias-search input {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
@@ -206,23 +206,23 @@
     background-color: #f8fafc;
 }
 
-.auditoria-search input:focus {
+.categorias-search input:focus {
     outline: none;
     border-color: #2563eb;
     background-color: #ffffff;
 }
 
-.auditoria-table-wrap {
+.categorias-table-wrap {
     overflow-x: auto;
 }
 
-.auditoria-table {
+.categorias-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
 }
 
-.auditoria-table th {
+.categorias-table th {
     text-align: left;
     padding: 10px 12px;
     font-size: 12px;
@@ -233,13 +233,13 @@
     border-bottom: 2px solid #e2e8f0;
 }
 
-.auditoria-table td {
+.categorias-table td {
     padding: 12px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
 }
 
-.aud-id-badge {
+.cat-id-badge {
     display: inline-block;
     background: #eff6ff;
     color: #1d4ed8;
@@ -249,33 +249,18 @@
     border-radius: 6px;
 }
 
-.aud-accion-badge {
-    display: inline-block;
-    background: #f1f5f9;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    font-weight: 600;
-    font-size: 12px;
-    padding: 4px 9px;
-    border-radius: 999px;
-}
-
-.aud-nombre-principal {
+.cat-nombre-principal {
     font-weight: 600;
     color: #0f172a;
 }
 
-.aud-correo-secundario {
-    font-size: 12px;
-    color: #64748b;
-}
-
-.acciones-auditoria {
+.acciones-categoria {
     display: flex;
     gap: 6px;
 }
 
-.btn-eliminar-aud {
+.btn-editar-cat,
+.btn-eliminar-cat {
     border: none;
     background: #f1f5f9;
     padding: 6px 9px;
@@ -285,12 +270,18 @@
     transition: background-color 0.15s, transform 0.15s;
 }
 
-.btn-eliminar-aud:hover:not(:disabled) {
+.btn-editar-cat:hover:not(:disabled) {
+    background: #dbeafe;
+    transform: translateY(-1px);
+}
+
+.btn-eliminar-cat:hover:not(:disabled) {
     background: #fee2e2;
     transform: translateY(-1px);
 }
 
-.btn-eliminar-aud:disabled {
+.btn-editar-cat:disabled,
+.btn-eliminar-cat:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
