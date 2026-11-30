@@ -1,4 +1,13 @@
-const API_BASE_URL = "http://localhost:8080/api";
+const RAW_ORIGIN = (
+    import.meta.env.VITE_API_URL || "http://localhost:8080"
+)
+    .toString()
+    .trim()
+    .replace(/\/+$/, "");
+
+const API_BASE_URL = RAW_ORIGIN.endsWith("/api")
+    ? RAW_ORIGIN
+    : `${RAW_ORIGIN}/api`;
 
 export function guardarSesionUsuario(usuario) {
     if (typeof window === "undefined" || !usuario) return;
