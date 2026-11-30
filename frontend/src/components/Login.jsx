@@ -3,7 +3,8 @@ import "../styles/login.css";
 import logo from "../assets/logo.png";
 import { guardarSesionUsuario } from "../services/api";
 
-const API_LOGIN_URL = "http://localhost:8080/api/auth/login";
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, "");
+const API_LOGIN_URL = `${API_BASE_URL}/api/auth/login`;
 
 export default function Login({ onLoginExitoso }) {
     const [correo, setCorreo] = useState("");
@@ -101,7 +102,7 @@ export default function Login({ onLoginExitoso }) {
             setCargando(false);
             setEsError(true);
             setMensaje(
-                "No se pudo conectar con el backend en puerto 8080. Verifica que esté corriendo."
+                `No se pudo conectar con el backend (${API_BASE_URL}). Verifica que esté corriendo y que CORS permita este origen.`
             );
         }
     };
